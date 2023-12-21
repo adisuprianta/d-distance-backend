@@ -1,6 +1,7 @@
 package com.enigma.D_Distance_Mobile.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,6 +34,6 @@ public class Merchant {
     private UserCredential userCredential;
 
     @OneToMany(fetch =  FetchType.EAGER)
-    @JsonBackReference
+    @JsonManagedReference
     private List<Invoice> invoice;
 }
