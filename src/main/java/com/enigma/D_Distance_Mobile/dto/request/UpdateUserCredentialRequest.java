@@ -13,5 +13,6 @@ import lombok.NoArgsConstructor;
 public class UpdateUserCredentialRequest {
     private String id;
     private Boolean enabled;
+    private String email;
     private ERole role;
 }

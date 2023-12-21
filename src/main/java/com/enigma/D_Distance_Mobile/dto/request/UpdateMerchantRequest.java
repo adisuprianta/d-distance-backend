@@ -22,4 +22,5 @@ public class UpdateMerchantRequest {
     @NotBlank(message = "phoneNumber is required")
     private String phoneNumber;
     private Boolean enabled;
+    private String email;
 }

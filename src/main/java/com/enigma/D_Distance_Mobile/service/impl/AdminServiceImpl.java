@@ -89,6 +89,7 @@ public class AdminServiceImpl implements AdminService {
         UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
                 .enabled(request.getEnabled())
                 .id(admin.getUserCredential().getId())
+                .email(request.getEmail())
                 .role(request.getRole())
                 .build();
         userService.update(updateUserCredentialRequest);

@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 public class UpdateDistributorRequest {
     @NotBlank(message = "id is required")
     private String id;
+    private String email;
     @NotBlank(message = "name is required")
     private String companyId;
     private String name;

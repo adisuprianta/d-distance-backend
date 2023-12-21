@@ -79,6 +79,7 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
                 .enabled(request.getEnabled())
                 .id(creditAnalyst.getUserCredential().getId())
                 .role(request.getRole())
+                .email(request.getEmail())
                 .build();
         userService.update(updateUserCredentialRequest);
 

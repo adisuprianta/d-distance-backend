@@ -81,6 +81,8 @@ public class DistributorServiceImpl implements DistributorService {
             UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
                     .enabled(request.getEnabled())
                     .id(distributor.getUserCredential().getId())
+                    .email(request.getEmail())
+                    .role(ERole.ROLE_DISTRIBUTOR)
                     .build();
             userService.update(updateUserCredentialRequest);
 

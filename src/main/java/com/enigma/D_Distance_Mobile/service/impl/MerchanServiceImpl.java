@@ -53,6 +53,7 @@ public class MerchanServiceImpl implements MerchantService {
             UserCredential userCredential = userCredentialRepository.findById(merchant.getUserCredential().getId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "merchant not found"));
             userCredential.setISenabled(request.getEnabled());
+            userCredential.setEmail(request.getEmail());
             userCredentialRepository.saveAndFlush(userCredential);
 
             return mapToResponse(merchant);
