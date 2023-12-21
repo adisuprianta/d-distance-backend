@@ -1,6 +1,7 @@
 package com.enigma.D_Distance_Mobile.controller;
 
 import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.InsuranceResponse;
 import com.enigma.D_Distance_Mobile.service.InsuranceService;
@@ -111,5 +112,17 @@ public class InsuranceController {
                 .status(HttpStatus.OK)
                 .header(HttpHeaders.CONTENT_DISPOSITION, headerValues)
                 .body(resource);
+    }
+    @PostMapping
+    public ResponseEntity<?> update(@RequestBody UpdateInsuranceRequest request){
+        InsuranceResponse insuranceResponse = insuranceService.update(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully update insurance")
+                .statusCode(HttpStatus.OK.value())
+                .data(insuranceResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
     }
 }

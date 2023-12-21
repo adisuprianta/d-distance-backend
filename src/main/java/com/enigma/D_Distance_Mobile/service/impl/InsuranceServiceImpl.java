@@ -1,7 +1,9 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
+import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InsuranceResponse;
 import com.enigma.D_Distance_Mobile.entity.Insurance;
 import com.enigma.D_Distance_Mobile.entity.Merchant;
@@ -60,6 +62,11 @@ public class InsuranceServiceImpl implements InsuranceService {
     @Override
     public InsuranceResponse create(NewInsuranceRequest request) {
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
         Merchant merchant = merchantService.findByUser(confirmationToken.getUser());
         String ktp = fileService.createFile(request.getKtp());
         String siu = fileService.createFile(request.getSiu());
@@ -99,6 +106,13 @@ public class InsuranceServiceImpl implements InsuranceService {
     @Transactional(readOnly = true)
     @Override
     public List<InsuranceResponse> getAll() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (userCredential.getRole()== ERole.ROLE_MERCHANT){
+            Merchant merchant = merchantService.findByUser(userCredential);
+            List<Insurance> insurances = insuranceRepository.findAllByMerchant(merchant);
+            return insurances.stream().map(this::mapToResponse).collect(Collectors.toList());
+        }
         List<Insurance> insurances = insuranceRepository.findAll();
         return insurances.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
@@ -106,6 +120,14 @@ public class InsuranceServiceImpl implements InsuranceService {
     @Override
     public InsuranceResponse findById(String id) {
         Insurance insurance = getInsurance(id);
+        return mapToResponse(insurance);
+    }
+
+    @Override
+    public InsuranceResponse update(UpdateInsuranceRequest request) {
+        Insurance insurance = getInsurance(request.getId());
+        insurance.setStatusSurvey(request.getInstallemnt());
+        insuranceRepository.saveAndFlush(insurance);
         return mapToResponse(insurance);
     }
 
