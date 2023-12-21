@@ -25,6 +25,7 @@ public class Invoice {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     @GeneratedValue(generator = "uuid")
     private String id;
+    private String title;
 
     @ManyToOne
     @JoinColumn(name = "merchant_id")
@@ -54,15 +55,17 @@ public class Invoice {
     @Column
     private Long penalty;
 
-    @Enumerated(EnumType.STRING)
-    private EInstallemnt installment;
+
+    private Boolean installment;
 
     @Column
     private String rejection;
     @Column(name = "remaining_occurence")
     private Integer remainingOccurence;
+
     @Column
-    private String approval;
+    @Enumerated(EnumType.STRING)
+    private EInstallemnt approval;
 
     @OneToOne(mappedBy = "invoice")
     @JsonManagedReference
