@@ -10,6 +10,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -41,6 +42,7 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+    @Transactional(noRollbackFor = Exception.class)
     @Override
     public String createFile(MultipartFile request) {
         try{
@@ -55,6 +57,7 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Resource urlImage(String path) {
         try{

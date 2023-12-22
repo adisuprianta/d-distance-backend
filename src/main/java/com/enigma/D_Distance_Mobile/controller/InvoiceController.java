@@ -1,0 +1,80 @@
+package com.enigma.D_Distance_Mobile.controller;
+
+import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
+import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
+import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
+import com.enigma.D_Distance_Mobile.service.InvoiceService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@RestController
+@RequiredArgsConstructor
+@SecurityRequirement(name = "Bearer Authentication")
+@RequestMapping("/api/invoice")
+public class InvoiceController {
+    private final InvoiceService invoiceService;
+
+    @GetMapping("/email/send/token")
+    public ResponseEntity<?> sendOtp() {
+        invoiceService.sendOtp();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully send otp invoice request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('MERCHANT')")
+    public ResponseEntity<?> create(
+            @RequestParam MultipartFile invoice,
+            @RequestParam String judul,
+            @RequestParam String idDistributor,
+            @RequestParam Long jumlahTagihan,
+            @RequestParam LocalDateTime tanggalTagihan,
+            @RequestParam LocalDate tanggalJatuhTempo,
+            @RequestParam String otp
+    ){
+        NewInvoiceRequest request = NewInvoiceRequest.builder()
+                .invoice(invoice)
+                .judul(judul)
+                .idDistributor(idDistributor)
+                .jumlahTagihan(jumlahTagihan)
+                .tanggalTagihan(tanggalTagihan)
+                .tanggalJatuhTempo(tanggalJatuhTempo)
+                .otp(otp)
+                .build();
+        InvoiceResponse invoiceResponse = invoiceService.create(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully create new invoice")
+                .statusCode(HttpStatus.CREATED.value())
+                .data(invoiceResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
+    @GetMapping("/{id}/fileInvoice")
+    @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR')")
+    public ResponseEntity<?> getSiu(@PathVariable String id){
+        Resource resource = invoiceService.getInvoice(id);
+        String headerValues = "attachment; filename=\"" + resource.getFilename() + "\"";
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .header(HttpHeaders.CONTENT_DISPOSITION, headerValues)
+                .body(resource);
+    }
+}
