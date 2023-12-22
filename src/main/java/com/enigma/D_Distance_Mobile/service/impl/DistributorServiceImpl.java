@@ -106,6 +106,12 @@ public class DistributorServiceImpl implements DistributorService {
         return mapToResponse(distributor);
     }
 
+    @Override
+    public Distributor getDistributorById(String id) {
+        return distributorRepository
+                .findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "distributor not found"));
+    }
+
     private DistributorResponse mapToResponse(Distributor distributor) {
        return DistributorResponse.builder()
                .id(distributor.getId())
