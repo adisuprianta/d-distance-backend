@@ -29,7 +29,7 @@ public class UserCredential  implements UserDetails {
     private String email;
     @Column(name = "password")
     private String password;
-    @Column(name = "pin", length = 6)
+    @Column(name = "pin")
     private String pin;
     @Enumerated(EnumType.STRING)
     private ERole role;

@@ -1,7 +1,9 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
+import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.InvoiceRepository;
@@ -21,6 +23,9 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -49,7 +54,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         String fileInvoice = fileService.createFile(request.getInvoice());
         Merchant merchant = merchantService.findByUser(userCredential);
         Distributor distributor = distributorService.getDistributorById(request.getIdDistributor());
-        Interest interest = interestService.findAll();
+        Interest interestResponse = interestService.findById();
 
         Invoice invoice = Invoice.builder()
                 .title(request.getJudul())
@@ -59,7 +64,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .waktuPengajuan(request.getTanggalTagihan())
                 .dueDate(request.getTanggalJatuhTempo())
                 .physicalInvoice(fileInvoice)
-                .interest(interest.getValue())
+                .interest(interestResponse.getValue())
                 .approval(EInstallemnt.DALAM_PROSES)
                 .build();
         invoiceRepository.saveAndFlush(invoice);
@@ -87,10 +92,61 @@ public class InvoiceServiceImpl implements InvoiceService {
         return fileService.urlImage(invoice.getPhysicalInvoice());
     }
 
+    @Override
+    public List<InvoiceResponse> getAll() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+        if(userCredential.getRole() == ERole.ROLE_MERCHANT){
+            Merchant merchant = merchantService.findByUser(userCredential);
+            List<Invoice> invoices = invoiceRepository.findAllByMerchant(merchant);
+            return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
+        } else if (userCredential.getRole() == ERole.ROLE_DISTRIBUTOR) {
+            Merchant merchant = merchantService.findByUser(userCredential);
+            List<Invoice> invoices = invoiceRepository.findAllByMerchant(merchant);
+            return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
+        }
+
+        List<Invoice> invoices = invoiceRepository.findAll();
+        return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public InvoiceResponse updateById(UpdateInvoiceRequest request) {
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
+
+        Invoice invoice = getInvoiceById(request.getId());
+        invoice.setApproval(request.getInstallemnt());
+        invoice.setApprovalDate(LocalDate.now());
+        invoice.setRejection(request.getAlasanPenolakan());
+        invoiceRepository.save(invoice);
+
+        return mapToResponse(invoice);
+    }
+
+    @Override
+    public InvoiceResponse getById(String id) {
+        Invoice invoice = getInvoiceById(id);
+        return mapToResponse(invoice);
+    }
+
     private Invoice getInvoiceById(String id){
         return invoiceRepository.findById(id).orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "invoice not found")
         );
+    }
+
+    private Long hitungPenolakan(LocalDateTime waktuPengajuan){
+        LocalDateTime parsedDateTime = LocalDateTime.parse(waktuPengajuan.toString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        LocalDateTime sesudah8Hari = parsedDateTime.plusDays(8);
+
+        return ChronoUnit.DAYS.between(LocalDateTime.now(), sesudah8Hari);
     }
 
     private InvoiceResponse mapToResponse(Invoice invoice){
@@ -108,9 +164,20 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .namaToko(invoice.getMerchant().getName())
                 .namaDistributor(invoice.getDistributor().getName())
                 .tanggalTagihan(invoice.getWaktuPengajuan().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                .otomatisReject(hitungPenolakan(invoice.getWaktuPengajuan()))
                 .jumlahTagihan(invoice.getTotalAmount())
                 .tanggalJatuhTempo(invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .rejection(invoice.getRejection())
+                .approvalDate(invoice.getApprovalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .build();
     }
+
+//    @Scheduled(cron = "0 0 0 * * ?")
+//    public void rejectionInvoice(){
+//        List<Invoice> invoices = invoiceRepository.findAll();
+//        invoices.forEach(invoice -> {
+//            if(hitungPenolakan(invoice.getWaktuPengajuan()) == 0){
+//            }
+//        });
+//    }
 }

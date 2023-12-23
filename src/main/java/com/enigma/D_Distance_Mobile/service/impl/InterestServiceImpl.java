@@ -1,5 +1,7 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
+import com.enigma.D_Distance_Mobile.dto.request.UpdateInterestRequest;
+import com.enigma.D_Distance_Mobile.dto.response.InterestResponse;
 import com.enigma.D_Distance_Mobile.entity.Interest;
 import com.enigma.D_Distance_Mobile.repository.InterestRepository;
 import com.enigma.D_Distance_Mobile.service.InterestService;
@@ -17,14 +19,37 @@ public class InterestServiceImpl implements InterestService {
     private final InterestRepository interestRepository;
 
     @Override
-    public Interest findAll() {
+    public InterestResponse findOne() {
         List<Interest> getAll = interestRepository.findAll();
         Interest interest = getAll.stream().findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "interest not found"));
+        return mapToResponse(interest);
+    }
+
+    @Override
+    public Interest findById() {
+        Interest interest = interestRepository.findById(findOne().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "interest not found"));
         return interest;
+    }
+
+    @Override
+    public InterestResponse update(UpdateInterestRequest request) {
+        Interest interest = findById();
+        interest.setValue(request.getValue());
+        interestRepository.save(interest);
+        return mapToResponse(interest);
+    }
+
+    private InterestResponse mapToResponse(Interest interest){
+        return InterestResponse.builder()
+                .id(interest.getId())
+                .value(interest.getValue())
+                .build();
     }
 
     @PostConstruct
     private void init(){
+        interestRepository.deleteAll();
+
         Interest interest = Interest.builder()
                 .value(5)
                 .build();

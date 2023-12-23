@@ -113,7 +113,7 @@ public class InsuranceController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, headerValues)
                 .body(resource);
     }
-    @PostMapping
+    @PutMapping
     public ResponseEntity<?> update(@RequestBody UpdateInsuranceRequest request){
         InsuranceResponse insuranceResponse = insuranceService.update(request);
         CommonResponse<?> response = CommonResponse.builder()
