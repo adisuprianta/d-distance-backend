@@ -91,6 +91,7 @@ public class AuthServiceImpl implements AuthService {
             validationUtil.validate(request);
             UserCredential userCredential = UserCredential.builder()
                     .email(request.getEmail().toLowerCase())
+                    .pin(bCryptUtil.hashPassword(request.getPin()))
                     .password(bCryptUtil.hashPassword(request.getPassword()))
                     .role(ERole.ROLE_MERCHANT)
                     .iSenabled(false)

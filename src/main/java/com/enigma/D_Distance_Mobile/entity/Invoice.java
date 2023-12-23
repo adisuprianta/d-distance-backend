@@ -67,6 +67,8 @@ public class Invoice {
     @Enumerated(EnumType.STRING)
     private EInstallemnt approval;
 
+    private LocalDate approvalDate;
+
     @OneToOne(mappedBy = "invoice")
     @JsonManagedReference
     private Payment payment;

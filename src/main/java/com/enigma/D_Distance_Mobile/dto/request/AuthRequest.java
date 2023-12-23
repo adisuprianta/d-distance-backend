@@ -19,6 +19,7 @@ public class AuthRequest {
     @NotBlank(message = "password is required")
     @Size(min = 6, message = "must be greater than 6 character")
     private String password;
+    private String pin;
     private String addres;
     private String phoneNumber;
     private String pan;

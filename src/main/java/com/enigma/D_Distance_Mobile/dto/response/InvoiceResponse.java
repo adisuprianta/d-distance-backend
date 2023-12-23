@@ -23,4 +23,6 @@ public class InvoiceResponse {
     private Long jumlahTagihan;
     private String tanggalJatuhTempo;
     private String rejection;
+    private Long otomatisReject;
+    private String approvalDate;
 }
