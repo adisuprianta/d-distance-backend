@@ -14,6 +14,7 @@ public interface MerchantService {
     Merchant findByUser(UserCredential userCredential);
 
     MerchantResponse getById(String id);
+    void delete(UserCredential userCredential);
 
     MerchantResponse update(UpdateMerchantRequest request);
 }

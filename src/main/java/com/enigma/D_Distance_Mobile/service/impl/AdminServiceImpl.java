@@ -29,12 +29,10 @@ import java.util.stream.Collectors;
 @Slf4j
 public class AdminServiceImpl implements AdminService {
     private final AdminRepository adminRepository;
-    private final BCryptUtil bCryptUtil;
     private final UserService userService;
     private final ValidationUtil validationUtil;
 
 
-    String password = "password";
     @Override
     public void createNew(Admin admin) {
         try {
@@ -54,7 +52,6 @@ public class AdminServiceImpl implements AdminService {
             log.info("Start createNew");
             validationUtil.validate(request);
             UserCredential userCredential = UserCredential.builder()
-                    .password(bCryptUtil.hashPassword(password))
                     .role(ERole.ROLE_ADMIN)
                     .email(request.getEmail())
                     .iSenabled(request.getEnabled())

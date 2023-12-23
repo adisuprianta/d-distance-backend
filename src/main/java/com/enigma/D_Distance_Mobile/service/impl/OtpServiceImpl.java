@@ -3,12 +3,15 @@ package com.enigma.D_Distance_Mobile.service.impl;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
+import com.enigma.D_Distance_Mobile.entity.Merchant;
 import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.OneTimePasswordRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
 import com.enigma.D_Distance_Mobile.security.JwtUtil;
+import com.enigma.D_Distance_Mobile.service.MerchantService;
 import com.enigma.D_Distance_Mobile.service.OtpService;
+import com.enigma.D_Distance_Mobile.service.UserService;
 import com.enigma.D_Distance_Mobile.util.OneTimePasswordHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +34,8 @@ import java.util.List;
 public class OtpServiceImpl implements OtpService {
     private final OneTimePasswordRepository repository;
     private final OneTimePasswordHelper oneTimePasswordHelper;
-
+    private final UserService userService;
+    private final MerchantService merchantService;
 
 
 
@@ -83,7 +87,17 @@ public class OtpServiceImpl implements OtpService {
         Date currentDate = new Date();
         List<OneTimePassword> expiredOtp = repository.findByExpiryDateBefore(currentDate);
         log.info("Delete Otp");
-        repository.deleteAll(expiredOtp);
+        expiredOtp.forEach(
+                oneTimePassword -> {
+                    if (!oneTimePassword.getUser().isEnabled()){
+                        merchantService.delete(oneTimePassword.getUser());
+                        repository.delete(oneTimePassword);
+                        userService.delete(oneTimePassword.getUser().getId());
+                    }
+                    repository.delete(oneTimePassword);
+                }
+        );
+//        repository.deleteAll(expiredOtp);
     }
 
 
