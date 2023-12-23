@@ -28,6 +28,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.Optional;
 
@@ -100,13 +101,16 @@ public class AuthServiceImpl implements AuthService {
             Integer time = 24*60;
             String otp = otpService.createOtp(userCredential,time);
 
+            String url = ServletUriComponentsBuilder.fromCurrentContextPath()
+                    .path("api/auth/confirm-account")
+                    .toUriString();
 
             SimpleMailMessage mailMessage = new SimpleMailMessage();
             mailMessage.setFrom(formMail);
             mailMessage.setTo(userCredential.getEmail());
             mailMessage.setSubject("Complete Registration!");
             mailMessage.setText("To confirm your account, please click here : "
-                    + "http://localhost:8080/api/auth/confirm-account?token=" + otp);
+                    + url+"?token=" + otp);
             emailService.sendEmail(mailMessage);
 
             Merchant merchant = Merchant.builder()

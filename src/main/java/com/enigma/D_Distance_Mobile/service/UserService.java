@@ -10,4 +10,5 @@ public interface UserService extends UserDetailsService {
     UserResponse getUserInfo();
     UserCredential create(UserCredential userCredential);
     UserCredential update(UpdateUserCredentialRequest request);
+    void delete(String id);
 }

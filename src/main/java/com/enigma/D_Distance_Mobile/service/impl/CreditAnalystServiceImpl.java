@@ -32,7 +32,6 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
     private final ValidationUtil validationUtil;
     private final BCryptUtil bCryptUtil;
     private final UserService userService;
-    String password ="password";
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -44,7 +43,6 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
             UserCredential userCredential = UserCredential.builder()
                     .email(request.getEmail())
                     .role(ERole.ROLE_CREDIT_ANALYST)
-                    .password(bCryptUtil.hashPassword(password))
                     .iSenabled(request.getEnabled())
                     .build();
 

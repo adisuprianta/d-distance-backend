@@ -26,6 +26,7 @@ public class InsuranceController {
     private final InsuranceService insuranceService;
 
     @GetMapping("/email/send/token")
+    @PreAuthorize("hasRole('MERCHANT')")
     public ResponseEntity<?> sendOtp() {
         insuranceService.sendOtp();
         CommonResponse<?> response = CommonResponse.builder()
@@ -36,6 +37,7 @@ public class InsuranceController {
                 .body(response);
     }
     @GetMapping
+    @PreAuthorize("hasAnyRole('MERCHANT','CREDIT_ANALYST','ADMIN')")
     public ResponseEntity<?> getAll(){
         List<InsuranceResponse> insuranceResponses = insuranceService.getAll();
         CommonResponse<?> response = CommonResponse.builder()
@@ -47,6 +49,7 @@ public class InsuranceController {
                 .body(response);
     }
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CREDIT_ANALYST','ADMIN','MERCHANT')")
     public ResponseEntity<?> getById(@PathVariable String id){
         InsuranceResponse insuranceResponse = insuranceService.findById(id);
         CommonResponse<?> response = CommonResponse.builder()
@@ -113,7 +116,8 @@ public class InsuranceController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, headerValues)
                 .body(resource);
     }
-    @PostMapping
+    @PutMapping
+    @PreAuthorize("hasAnyRole('CREDIT_ANALYST','ADMIN')")
     public ResponseEntity<?> update(@RequestBody UpdateInsuranceRequest request){
         InsuranceResponse insuranceResponse = insuranceService.update(request);
         CommonResponse<?> response = CommonResponse.builder()

@@ -81,6 +81,12 @@ public class MerchanServiceImpl implements MerchantService {
         return mapToResponse(merchant);
     }
 
+    @Override
+    public void delete(UserCredential userCredential) {
+        Merchant merchant = findByUser(userCredential);
+        merchantRepository.delete(merchant);
+    }
+
     private MerchantResponse mapToResponse(Merchant merchant) {
         return MerchantResponse.builder()
                 .id(merchant.getId())

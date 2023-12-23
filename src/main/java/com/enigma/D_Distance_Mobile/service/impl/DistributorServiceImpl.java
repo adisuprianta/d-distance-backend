@@ -31,7 +31,7 @@ public class DistributorServiceImpl implements DistributorService {
     private final DistributorRepository distributorRepository;
     private final UserService userService;
     private final BCryptUtil bCryptUtil;
-    String password = "password";
+
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -42,7 +42,6 @@ public class DistributorServiceImpl implements DistributorService {
             UserCredential userCredential = UserCredential.builder()
                     .email(request.getEmail())
                     .role(ERole.ROLE_DISTRIBUTOR)
-                    .password(bCryptUtil.hashPassword(password))
                     .iSenabled(request.getEnabled())
                     .build();
 
