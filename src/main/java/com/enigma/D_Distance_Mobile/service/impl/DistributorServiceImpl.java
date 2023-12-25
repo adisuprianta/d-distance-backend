@@ -1,21 +1,31 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCredentialRequest;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
+import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.DistributorRepository;
+import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
 import com.enigma.D_Distance_Mobile.service.DistributorService;
+import com.enigma.D_Distance_Mobile.service.EmailService;
+import com.enigma.D_Distance_Mobile.service.OtpService;
 import com.enigma.D_Distance_Mobile.service.UserService;
 import com.enigma.D_Distance_Mobile.util.ValidationUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,7 +41,13 @@ public class DistributorServiceImpl implements DistributorService {
     private final DistributorRepository distributorRepository;
     private final UserService userService;
     private final BCryptUtil bCryptUtil;
+    private final OtpService otpService;
+    private final PasswordEncoder passwordEncoder;
+    private final UserCredentialRepository userCredentialRepository;
+    private final EmailService emailService;
 
+    @Value("${spring.mail.username}")
+    private String formMail;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -109,6 +125,52 @@ public class DistributorServiceImpl implements DistributorService {
     public Distributor getDistributorById(String id) {
         return distributorRepository
                 .findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "distributor not found"));
+    }
+
+    @Override
+    public DistributorResponse getByUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Distributor distributor = distributorRepository.findByUserCredential(userCredential).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Distributor not found")
+        );
+        return mapToResponse(distributor);
+    }
+
+    @Override
+    public void sendOtp() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Integer time = 5;
+        String otp = otpService.createOtp(userCredential,time);
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(userCredential.getEmail());
+        mailMessage.setSubject("This Is Otp");
+        mailMessage.setText("Your OTP Insurance Request: "
+                + otp);
+        emailService.sendEmail(mailMessage);
+    }
+
+    @Override
+    public void changePassword(ChangePasswordDistributorRequest request) {
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
+
+        if(!passwordEncoder.matches(request.getOldPassword(), userCredential.getPassword())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"The old password is not the same");
+        }
+
+        if(!request.getNewPassword().equals(request.getConfirmPassword())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"New password and confirm password is not the same");
+        }
+
+        userCredential.setPassword(bCryptUtil.hashPassword(request.getNewPassword()));
+        userCredentialRepository.save(userCredential);
     }
 
     private DistributorResponse mapToResponse(Distributor distributor) {

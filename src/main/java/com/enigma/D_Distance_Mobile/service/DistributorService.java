@@ -1,5 +1,6 @@
 package com.enigma.D_Distance_Mobile.service;
 
+import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
@@ -14,4 +15,7 @@ public interface DistributorService {
     List<DistributorResponse> findAll();
     DistributorResponse getById(String id);
     Distributor getDistributorById(String id);
+    DistributorResponse getByUser();
+    void sendOtp();
+    void changePassword(ChangePasswordDistributorRequest request);
 }

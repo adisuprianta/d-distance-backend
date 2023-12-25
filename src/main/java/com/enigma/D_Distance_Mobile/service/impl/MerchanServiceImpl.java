@@ -1,19 +1,30 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
+import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
+import com.enigma.D_Distance_Mobile.dto.request.ChangePinMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.entity.Merchant;
 import com.enigma.D_Distance_Mobile.entity.Merchant;
+import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.MerchantRepository;
 import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
+import com.enigma.D_Distance_Mobile.security.BCryptUtil;
+import com.enigma.D_Distance_Mobile.service.EmailService;
 import com.enigma.D_Distance_Mobile.service.MerchantService;
+import com.enigma.D_Distance_Mobile.service.OtpService;
 import com.enigma.D_Distance_Mobile.util.ValidationUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,7 +39,13 @@ public class MerchanServiceImpl implements MerchantService {
     private final ValidationUtil validationUtil;
     private final MerchantRepository merchantRepository;
     private final UserCredentialRepository userCredentialRepository;
+    private final OtpService otpService;
+    private final EmailService emailService;
+    private final BCryptUtil bCryptUtil;
+    private final PasswordEncoder passwordEncoder;
 
+    @Value("${spring.mail.username}")
+    private String formMail;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -38,6 +55,20 @@ public class MerchanServiceImpl implements MerchantService {
         }catch (DataIntegrityViolationException e){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "phone number already exist");
         }
+    }
+
+    public void sendOtp() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Integer time = 5;
+        String otp = otpService.createOtp(userCredential,time);
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(userCredential.getEmail());
+        mailMessage.setSubject("This Is Otp");
+        mailMessage.setText("Your OTP Insurance Request: "
+                + otp);
+        emailService.sendEmail(mailMessage);
     }
 
     @Override
@@ -62,6 +93,49 @@ public class MerchanServiceImpl implements MerchantService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "data already exist");
         }
     }
+
+    @Override
+    public void changePassword(ChangePasswordMerchantRequest request) {
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
+
+        if(!passwordEncoder.matches(request.getOldPassword(), userCredential.getPassword())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"The old password is not the same");
+        }
+
+        if(!request.getNewPassword().equals(request.getConfirmPassword())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"New password and confirm password is not the same");
+        }
+
+        userCredential.setPassword(bCryptUtil.hashPassword(request.getNewPassword()));
+        userCredentialRepository.save(userCredential);
+    }
+
+    @Override
+    public void changePin(ChangePinMerchantRequest request) {
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
+
+        if(!passwordEncoder.matches(request.getOldPin(), userCredential.getPin())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"The old pin is not the same");
+        }
+
+        if(!request.getNewPin().equals(request.getConfirmPin())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"New pin and confirm pin is not the same");
+        }
+
+        userCredential.setPin(bCryptUtil.hashPassword(request.getNewPin()));
+        userCredentialRepository.save(userCredential);
+    }
+
     @Override
     public List<MerchantResponse> findAll() {
         List<Merchant> merchants = merchantRepository.findAll();
@@ -81,11 +155,7 @@ public class MerchanServiceImpl implements MerchantService {
         return mapToResponse(merchant);
     }
 
-    @Override
-    public void delete(UserCredential userCredential) {
-        Merchant merchant = findByUser(userCredential);
-        merchantRepository.delete(merchant);
-    }
+
 
     private MerchantResponse mapToResponse(Merchant merchant) {
         return MerchantResponse.builder()

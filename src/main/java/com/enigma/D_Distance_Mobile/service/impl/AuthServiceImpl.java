@@ -145,7 +145,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponse login(LoginRequest request) {
         log.info("Start login");
-        validationUtil.validate(request);
+//        validationUtil.validate(request);
         Authentication authenticate = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
                 request.getEmail().toLowerCase(),
                 request.getPassword()

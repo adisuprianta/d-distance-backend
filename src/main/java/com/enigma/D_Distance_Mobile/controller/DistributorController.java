@@ -1,5 +1,7 @@
 package com.enigma.D_Distance_Mobile.controller;
 
+import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordDistributorRequest;
+import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
@@ -74,6 +76,43 @@ public class DistributorController {
                 .build();
         return ResponseEntity
                 .status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @GetMapping("/my")
+    public  ResponseEntity<?> getByUser(){
+        DistributorResponse distributorResponse = distributorService.getByUser();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get distributor by user")
+                .statusCode(HttpStatus.OK.value())
+                .data(distributorResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @GetMapping("/email/send/token")
+    @PreAuthorize("hasRole('DISTRIBUTOR')")
+    public ResponseEntity<?> sendOtp() {
+        distributorService.sendOtp();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully send otp request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @PutMapping("/changePasswordByUser")
+    @PreAuthorize("hasRole('DISTRIBUTOR')")
+    public ResponseEntity<?> changePasswordByUser(@RequestBody ChangePasswordDistributorRequest request) {
+        distributorService.changePassword(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully change password request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
 }

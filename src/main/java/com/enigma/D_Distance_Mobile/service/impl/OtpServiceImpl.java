@@ -6,6 +6,7 @@ import com.auth0.jwt.exceptions.JWTCreationException;
 import com.enigma.D_Distance_Mobile.entity.Merchant;
 import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
+import com.enigma.D_Distance_Mobile.repository.MerchantRepository;
 import com.enigma.D_Distance_Mobile.repository.OneTimePasswordRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
 import com.enigma.D_Distance_Mobile.security.JwtUtil;
@@ -35,7 +36,8 @@ public class OtpServiceImpl implements OtpService {
     private final OneTimePasswordRepository repository;
     private final OneTimePasswordHelper oneTimePasswordHelper;
     private final UserService userService;
-    private final MerchantService merchantService;
+    private final MerchantRepository merchantRepository;
+//    private final MerchantService merchantService;
 
 
 
@@ -90,7 +92,11 @@ public class OtpServiceImpl implements OtpService {
         expiredOtp.forEach(
                 oneTimePassword -> {
                     if (!oneTimePassword.getUser().isEnabled()){
-                        merchantService.delete(oneTimePassword.getUser());
+//                        merchantService.delete(oneTimePassword.getUser());
+                        Merchant merchant = merchantRepository.findMerchantByUserCredential(oneTimePassword.getUser()).orElseThrow(
+                                () -> new ResponseStatusException(HttpStatus.NOT_FOUND,"merchant not found")
+                        );
+                        merchantRepository.delete(merchant);
                         repository.delete(oneTimePassword);
                         userService.delete(oneTimePassword.getUser().getId());
                     }

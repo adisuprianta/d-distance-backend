@@ -1,5 +1,7 @@
 package com.enigma.D_Distance_Mobile.controller;
 
+import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
+import com.enigma.D_Distance_Mobile.dto.request.ChangePinMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
@@ -37,6 +39,41 @@ public class MerchantController {
                 .body(response);
     }
 
+    @GetMapping("/email/send/token")
+    @PreAuthorize("hasRole('MERCHANT')")
+    public ResponseEntity<?> sendOtp() {
+        merchantService.sendOtp();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully send otp merchant request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @PutMapping("/changePassword")
+    @PreAuthorize("hasRole('MERCHANT')")
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordMerchantRequest request) {
+        merchantService.changePassword(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully change password request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @PutMapping("/changePin")
+    @PreAuthorize("hasRole('MERCHANT')")
+    public ResponseEntity<?> changePin(@RequestBody ChangePinMerchantRequest request) {
+        merchantService.changePin(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully change pin request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','DISTRIBUTOR')")
     public  ResponseEntity<?> getMerchantById(@PathVariable String id){

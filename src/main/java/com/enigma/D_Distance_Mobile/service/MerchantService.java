@@ -1,5 +1,7 @@
 package com.enigma.D_Distance_Mobile.service;
 
+import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
+import com.enigma.D_Distance_Mobile.dto.request.ChangePinMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.entity.Merchant;
@@ -12,9 +14,10 @@ public interface MerchantService {
 
     List<MerchantResponse> findAll();
     Merchant findByUser(UserCredential userCredential);
-
     MerchantResponse getById(String id);
-    void delete(UserCredential userCredential);
 
     MerchantResponse update(UpdateMerchantRequest request);
+    void sendOtp();
+    void changePassword(ChangePasswordMerchantRequest request);
+    void changePin(ChangePinMerchantRequest request);
 }
