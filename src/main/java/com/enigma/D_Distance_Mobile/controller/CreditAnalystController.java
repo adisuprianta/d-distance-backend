@@ -1,9 +1,11 @@
 package com.enigma.D_Distance_Mobile.controller;
 
+import com.enigma.D_Distance_Mobile.dto.request.AkunChangePasswordRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewCreditAnalystRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateCreditAnalystRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.CreditAnalystResponse;
+import com.enigma.D_Distance_Mobile.service.AdminService;
 import com.enigma.D_Distance_Mobile.service.CreditAnalystService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CreditAnalystController {
     private final CreditAnalystService creditAnalystService;
-
+    private final AdminService adminService;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -72,6 +74,18 @@ public class CreditAnalystController {
                 .build();
         return ResponseEntity
                 .status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @PutMapping("/changePasswordByUser")
+    @PreAuthorize("hasRole('CREDIT_ANALYST')")
+    public ResponseEntity<?> changePasswordByUser(@RequestBody AkunChangePasswordRequest request) {
+        adminService.changePassword(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully change password request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
 }

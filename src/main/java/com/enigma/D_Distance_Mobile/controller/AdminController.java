@@ -1,8 +1,6 @@
 package com.enigma.D_Distance_Mobile.controller;
 
-import com.enigma.D_Distance_Mobile.dto.request.NewAdminRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateAdminRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateDistributorRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.AdminResponse;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
@@ -74,6 +72,17 @@ public class AdminController {
                 .build();
         return ResponseEntity
                 .status(HttpStatus.OK)
+                .body(response);
+    }
+    @PutMapping("/changePasswordByUser")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> changePasswordByUser(@RequestBody AkunChangePasswordRequest request) {
+        adminService.changePassword(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully change password request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
 }

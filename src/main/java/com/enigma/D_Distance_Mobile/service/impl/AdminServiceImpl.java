@@ -1,11 +1,13 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.dto.request.AkunChangePasswordRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewAdminRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateAdminRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCredentialRequest;
 import com.enigma.D_Distance_Mobile.dto.response.AdminResponse;
 import com.enigma.D_Distance_Mobile.entity.Admin;
+import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.AdminRepository;
 import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
@@ -17,6 +19,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,7 +36,9 @@ public class AdminServiceImpl implements AdminService {
     private final AdminRepository adminRepository;
     private final UserService userService;
     private final ValidationUtil validationUtil;
-
+    private final UserCredentialRepository userCredentialRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final BCryptUtil bCryptUtil;
 
     @Override
     public void createNew(Admin admin) {
@@ -108,6 +115,23 @@ public class AdminServiceImpl implements AdminService {
     public AdminResponse getById(String id) {
         Admin admin = findById(id);
         return mapToResponse(admin);
+    }
+
+    @Override
+    public void changePassword(AkunChangePasswordRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+        if(!passwordEncoder.matches(request.getOldPassword(), userCredential.getPassword())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"The old password is not the same");
+        }
+
+        if(!request.getNewPassword().equals(request.getConfirmPassword())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"New password and confirm password is not the same");
+        }
+
+        userCredential.setPassword(bCryptUtil.hashPassword(request.getNewPassword()));
+        userCredentialRepository.save(userCredential);
     }
 
 

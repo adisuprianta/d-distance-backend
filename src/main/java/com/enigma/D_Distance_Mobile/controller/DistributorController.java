@@ -1,12 +1,10 @@
 package com.enigma.D_Distance_Mobile.controller;
 
-import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordDistributorRequest;
-import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
-import com.enigma.D_Distance_Mobile.dto.request.NewDistributorRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateDistributorRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
 import com.enigma.D_Distance_Mobile.service.DistributorService;
+import com.enigma.D_Distance_Mobile.service.MerchantService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,6 +21,7 @@ import java.util.List;
 @RequestMapping("/api/distributor")
 public class DistributorController {
     private final DistributorService distributorService;
+    private final MerchantService merchantService;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -110,6 +109,18 @@ public class DistributorController {
         distributorService.changePassword(request);
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully change password request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @PutMapping("/changePin")
+    @PreAuthorize("hasRole('DISTRIBUTOR')")
+    public ResponseEntity<?> changePin(@RequestBody ChangePinMerchantRequest request) {
+        merchantService.changePin(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully change pin request")
                 .statusCode(HttpStatus.OK.value())
                 .build();
         return ResponseEntity.status(HttpStatus.OK)
