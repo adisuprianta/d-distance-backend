@@ -13,4 +13,5 @@ import lombok.NoArgsConstructor;
 public class UpdateInsuranceRequest {
     private String id;
     private EInstallemnt installemnt;
+    private String rejection;
 }

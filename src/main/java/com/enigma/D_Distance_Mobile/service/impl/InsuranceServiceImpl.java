@@ -127,6 +127,7 @@ public class InsuranceServiceImpl implements InsuranceService {
     public InsuranceResponse update(UpdateInsuranceRequest request) {
         Insurance insurance = getInsurance(request.getId());
         insurance.setStatusSurvey(request.getInstallemnt());
+        insurance.setRejection(request.getRejection());
         insuranceRepository.saveAndFlush(insurance);
         return mapToResponse(insurance);
     }

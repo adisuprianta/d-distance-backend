@@ -155,6 +155,12 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .path(invoice.getId())
                 .path("/fileInvoice")
                 .toUriString();
+        String approval = "";
+        if (invoice.getApprovalDate()==null){
+            approval=null;
+        }else {
+            approval=invoice.getApprovalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        }
 
         return InvoiceResponse.builder()
                 .id(invoice.getId())
@@ -168,7 +174,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .jumlahTagihan(invoice.getTotalAmount())
                 .tanggalJatuhTempo(invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .rejection(invoice.getRejection())
-                .approvalDate(invoice.getApprovalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                .approvalDate(approval)
                 .build();
     }
 
