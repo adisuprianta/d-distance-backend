@@ -80,6 +80,7 @@ public class MerchanServiceImpl implements MerchantService {
             merchant.setName(request.getName());
             merchant.setAddress(request.getAddress());
             merchant.setPhoneNumber(request.getPhoneNumber());
+            merchant.setPan(request.getPan());
             merchantRepository.saveAndFlush(merchant);
             UserCredential userCredential = userCredentialRepository.findById(merchant.getUserCredential().getId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "merchant not found"));

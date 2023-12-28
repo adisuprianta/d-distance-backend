@@ -23,4 +23,5 @@ public class UpdateMerchantRequest {
     private String phoneNumber;
     private Boolean enabled;
     private String email;
+    private String pan;
 }

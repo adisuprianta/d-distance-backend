@@ -91,6 +91,7 @@ public class DistributorServiceImpl implements DistributorService {
             distributor.setAddress(request.getAddress());
             distributor.setPhoneNumber(request.getPhoneNumber());
             distributor.setCompanyId(request.getCompanyId());
+            distributor.setPan(request.getPan());
             distributorRepository.saveAndFlush(distributor);
 
             UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
