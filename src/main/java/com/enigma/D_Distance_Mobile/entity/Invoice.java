@@ -13,6 +13,7 @@ import org.springframework.data.annotation.CreatedDate;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -69,7 +70,7 @@ public class Invoice {
 
     private LocalDate approvalDate;
 
-    @OneToOne(mappedBy = "invoice")
+    @OneToMany(mappedBy = "invoice")
     @JsonManagedReference
-    private Payment payment;
+    private List<Payment> payment;
 }

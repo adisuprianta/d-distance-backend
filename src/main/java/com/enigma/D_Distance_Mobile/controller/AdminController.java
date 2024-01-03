@@ -48,7 +48,7 @@ public class AdminController {
                 .body(response);
     }
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getAll(){
         List<AdminResponse> adminResponses = adminService.getAll();
         CommonResponse<?> response = CommonResponse.builder()

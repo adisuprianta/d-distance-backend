@@ -38,7 +38,7 @@ public class DistributorController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','MERCHANT')")
+    @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST','MERCHANT')")
     public ResponseEntity<?> getAllDistributor(){
         List<DistributorResponse> distributorResponses = distributorService.findAll();
         CommonResponse<?> response = CommonResponse.builder()

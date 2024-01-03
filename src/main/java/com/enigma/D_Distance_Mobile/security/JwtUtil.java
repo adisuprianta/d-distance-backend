@@ -17,11 +17,11 @@ import java.time.Instant;
 @Component
 @Slf4j
 public class JwtUtil {
-    @Value("${app.warung-makan-bahari.jwt-secret}")
+    @Value("${app.d.distance.jwt-secret}")
     private String jwtSecret;
-    @Value("${app.warung-makan-bahari.app-name}")
+    @Value("${app.d.distance.app-name}")
     private String appName;
-    @Value("${app.warung-makan-bahari.jwtExpirationInSecond}")
+    @Value("${app.d.distance.jwtExpirationInSecond}")
     private long jwtExpirationInSecond;
 
     public String generateToken(UserCredential user) {

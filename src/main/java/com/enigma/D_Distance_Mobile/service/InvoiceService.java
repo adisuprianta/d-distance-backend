@@ -1,5 +1,6 @@
 package com.enigma.D_Distance_Mobile.service;
 
+import com.enigma.D_Distance_Mobile.dto.request.CekTagihanBulananRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
@@ -14,5 +15,7 @@ public interface InvoiceService {
     List<InvoiceResponse> getAll();
     InvoiceResponse updateById(UpdateInvoiceRequest request);
     InvoiceResponse getById(String id);
+    InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request);
+    InvoiceResponse updateTenor(UpdateInvoiceRequest request);
 
 }

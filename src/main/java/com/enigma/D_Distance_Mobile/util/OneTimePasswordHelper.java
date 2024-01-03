@@ -16,10 +16,10 @@ import java.util.Random;
 @Component
 @RequiredArgsConstructor
 public class OneTimePasswordHelper {
-    @Value("${app.warung-makan-bahari.jwt-secret}")
+    @Value("${app.d.distance.jwt-secret}")
     private String key;
     private String algorithm = "HmacSHA256";
-    @Value("${app.warung-makan-bahari.app-name}")
+    @Value("${app.d.distance.app-name}")
     private String appName;
     public String generateHashOtp(String token)   {
         try {

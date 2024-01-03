@@ -26,7 +26,7 @@ public class MerchantController {
     private final MerchantService merchantService;
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getAllMerchant(){
         List<MerchantResponse> merchantResponses = merchantService.findAll();
         CommonResponse<?> response = CommonResponse.builder()

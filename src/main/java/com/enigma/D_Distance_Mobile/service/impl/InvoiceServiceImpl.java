@@ -2,6 +2,7 @@ package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.dto.request.CekTagihanBulananRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
@@ -24,6 +25,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,8 +40,10 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final DistributorService distributorService;
     private final InterestService interestService;
 
+
     @Value("${spring.mail.username}")
     private String formMail;
+
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -134,6 +138,31 @@ public class InvoiceServiceImpl implements InvoiceService {
     public InvoiceResponse getById(String id) {
         Invoice invoice = getInvoiceById(id);
         return mapToResponse(invoice);
+    }
+
+    @Override
+    public InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request) {
+        Invoice invoice = getInvoiceById(request.getId());
+        Double pembayaran = (double) (invoice.getTotalAmount()/request.getTenor());
+        Double sisaHutang = Double.valueOf(invoice.getTotalAmount());
+        List<Double> bunga = new ArrayList<>();
+        Double totalBunga = 0.0;
+        for (int i = 0; i < request.getTenor(); i++) {
+            sisaHutang-=pembayaran;
+            bunga.add(sisaHutang*(invoice.getInterest()/100)/12);
+            totalBunga +=bunga.get(i);
+        }
+        Double pemabyaranPerBulan =  pembayaran+totalBunga/request.getTenor();
+
+
+
+
+        return null;
+    }
+
+    @Override
+    public InvoiceResponse updateTenor(UpdateInvoiceRequest request) {
+        return null;
     }
 
     private Invoice getInvoiceById(String id){

@@ -20,9 +20,13 @@ public class InvoiceResponse {
     private String namaToko;
     private String namaDistributor;
     private String tanggalTagihan;
-    private Long jumlahTagihan;
     private String tanggalJatuhTempo;
+    private String tanggalJatuhTempoPayment;
+    private Long jumlahTagihan;
     private String rejection;
     private Long otomatisReject;
     private String approvalDate;
+    private Double  bayarPerBulan;
+    private Double grandTotal;
+
 }

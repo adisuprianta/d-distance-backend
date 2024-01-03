@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 import lombok.extern.java.Log;
 import org.hibernate.annotations.GenericGenerator;
 
+import java.time.LocalDate;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -21,14 +23,14 @@ public class Payment {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     @GeneratedValue(generator = "uuid")
     private String id;
+    private LocalDate tanggalBayar;
+    private Boolean status;
+    private LocalDate jatuhTempo;
+    private Double amount;
 
-    @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "invoice_id", unique = true)
+    @ManyToOne
+    @JoinColumn(name = "invoice_id")
     @JsonBackReference
     private Invoice invoice;
-
-    @Column
-    private Long amount;
-
 
 }

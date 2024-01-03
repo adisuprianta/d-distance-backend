@@ -27,7 +27,7 @@ public class FileServiceImpl implements FileService {
 
     private final  Path directoryPath;
     @Autowired
-    public FileServiceImpl(@Value("${app.warung-makan-bahari.directory-image-path}") String directoryPath) {
+    public FileServiceImpl(@Value("${app.d.distance.directory-image-path}") String directoryPath) {
         this.directoryPath = Paths.get(directoryPath);
 
     }
