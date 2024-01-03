@@ -87,7 +87,7 @@ public class InsuranceController {
     }
 
     @GetMapping("/{id}/ktp")
-    @PreAuthorize("hasRole('MERCHANT')")
+    @PreAuthorize("hasAnyRole('MERCHANT','ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getKtp(@PathVariable String id){
         Resource resource = insuranceService.getKtp(id);
         String headerValues = "attachment; filename=\"" + resource.getFilename() + "\"";
@@ -97,7 +97,7 @@ public class InsuranceController {
                 .body(resource);
     }
     @GetMapping("/{id}/siu")
-    @PreAuthorize("hasRole('MERCHANT')")
+    @PreAuthorize("hasAnyRole('MERCHANT','ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getSiu(@PathVariable String id){
         Resource resource = insuranceService.getSiu(id);
         String headerValues = "attachment; filename=\"" + resource.getFilename() + "\"";
@@ -107,7 +107,7 @@ public class InsuranceController {
                 .body(resource);
     }
     @GetMapping("/{id}/agunan")
-    @PreAuthorize("hasRole('MERCHANT')")
+    @PreAuthorize("hasAnyRole('MERCHANT','ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getAgunan(@PathVariable String id){
         Resource resource = insuranceService.getAgunan(id);
         String headerValues = "attachment; filename=\"" + resource.getFilename() + "\"";

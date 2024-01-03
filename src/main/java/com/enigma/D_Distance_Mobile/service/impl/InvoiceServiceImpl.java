@@ -5,6 +5,7 @@ import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.CekTagihanBulananRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateTenorRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.InvoiceRepository;
@@ -39,6 +40,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final MerchantService merchantService;
     private final DistributorService distributorService;
     private final InterestService interestService;
+    private final PaymentService paymentService;
 
 
     @Value("${spring.mail.username}")
@@ -155,14 +157,51 @@ public class InvoiceServiceImpl implements InvoiceService {
         Double pemabyaranPerBulan =  pembayaran+totalBunga/request.getTenor();
 
 
-
-
-        return null;
+        InvoiceResponse invoiceResponse = mapToResponse(invoice);
+        invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
+        invoiceResponse.setGrandTotal(pemabyaranPerBulan*12);
+        return invoiceResponse;
     }
 
     @Override
-    public InvoiceResponse updateTenor(UpdateInvoiceRequest request) {
-        return null;
+    public InvoiceResponse updateTenor(UpdateTenorRequest request) {
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
+
+        Invoice invoice = getInvoiceById(request.getId());
+        Double pembayaran = (double) (invoice.getTotalAmount()/request.getTenor());
+        Double sisaHutang = Double.valueOf(invoice.getTotalAmount());
+        List<Double> bunga = new ArrayList<>();
+        Double totalBunga = 0.0;
+        for (int i = 0; i < request.getTenor(); i++) {
+            sisaHutang-=pembayaran;
+            bunga.add(sisaHutang*(invoice.getInterest()/100)/12);
+            totalBunga +=bunga.get(i);
+        }
+        Double pemabyaranPerBulan =  pembayaran+totalBunga/request.getTenor();
+        LocalDate jatuhTempo = invoice.getDueDate().plusDays(7);
+        sisaHutang = Double.valueOf(invoice.getTotalAmount());
+        for (int i = 0; i < request.getTenor(); i++) {
+            sisaHutang-=pembayaran;
+            Payment payment = Payment.builder()
+                    .invoice(invoice)
+                    .amount(pemabyaranPerBulan)
+                    .status(false)
+                    .jatuhTempo(jatuhTempo)
+                    .sisaHutang(sisaHutang)
+                    .build();
+            paymentService.create(payment);
+            jatuhTempo=jatuhTempo.plusDays(30);
+        }
+        InvoiceResponse invoiceResponse = mapToResponse(invoice);
+        invoiceResponse.setTanggalJatuhTempoPayment(invoice.getDueDate().plusDays(7).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
+
+        return invoiceResponse;
     }
 
     private Invoice getInvoiceById(String id){

@@ -3,6 +3,7 @@ package com.enigma.D_Distance_Mobile.service;
 import com.enigma.D_Distance_Mobile.dto.request.CekTagihanBulananRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateTenorRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import org.springframework.core.io.Resource;
 
@@ -16,6 +17,6 @@ public interface InvoiceService {
     InvoiceResponse updateById(UpdateInvoiceRequest request);
     InvoiceResponse getById(String id);
     InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request);
-    InvoiceResponse updateTenor(UpdateInvoiceRequest request);
+    InvoiceResponse updateTenor(UpdateTenorRequest request);
 
 }

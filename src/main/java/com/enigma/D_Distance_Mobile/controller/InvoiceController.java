@@ -1,7 +1,9 @@
 package com.enigma.D_Distance_Mobile.controller;
 
+import com.enigma.D_Distance_Mobile.dto.request.CekTagihanBulananRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateTenorRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.service.InvoiceService;
@@ -70,7 +72,7 @@ public class InvoiceController {
     }
 
     @GetMapping("/{id}/fileInvoice")
-    @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR')")
+    @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR','ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getSiu(@PathVariable String id){
         Resource resource = invoiceService.getInvoice(id);
         String headerValues = "attachment; filename=\"" + resource.getFilename() + "\"";
@@ -109,6 +111,28 @@ public class InvoiceController {
     @GetMapping
     public ResponseEntity<?> getAll(){
         List<InvoiceResponse> invoiceResponses = invoiceService.getAll();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get all invoice")
+                .statusCode(HttpStatus.OK.value())
+                .data(invoiceResponses)
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+    @PostMapping("/cekTagihan")
+    public ResponseEntity<?> getTenor(@RequestBody CekTagihanBulananRequest request){
+        InvoiceResponse invoiceResponses = invoiceService.cekTagihanBulanan(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get all invoice")
+                .statusCode(HttpStatus.OK.value())
+                .data(invoiceResponses)
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+    @PostMapping("/tenor")
+    public ResponseEntity<?> setTenor(@RequestBody UpdateTenorRequest request){
+        InvoiceResponse invoiceResponses = invoiceService.updateTenor(request);
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get all invoice")
                 .statusCode(HttpStatus.OK.value())

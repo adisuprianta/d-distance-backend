@@ -25,8 +25,11 @@ public class Payment {
     private String id;
     private LocalDate tanggalBayar;
     private Boolean status;
+    @Column(name = "jatuh_tempo")
     private LocalDate jatuhTempo;
     private Double amount;
+    @Column(name = "sisa_hutang")
+    private Double sisaHutang;
 
     @ManyToOne
     @JoinColumn(name = "invoice_id")
