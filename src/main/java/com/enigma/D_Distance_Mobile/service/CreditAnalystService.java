@@ -12,4 +12,5 @@ public interface CreditAnalystService {
     List<CreditAnalystResponse> getAll();
     CreditAnalystResponse getById(String id);
 
+
 }

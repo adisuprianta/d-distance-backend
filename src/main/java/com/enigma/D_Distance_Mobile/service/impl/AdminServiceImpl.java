@@ -118,6 +118,17 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public AdminResponse getByUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Admin admin = adminRepository.findAdminByUserCredential(userCredential).orElseThrow(
+                ()->new ResponseStatusException(HttpStatus.NOT_FOUND,"admin not found")
+        );
+
+        return mapToResponse(admin);
+    }
+
+    @Override
     public void changePassword(AkunChangePasswordRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();

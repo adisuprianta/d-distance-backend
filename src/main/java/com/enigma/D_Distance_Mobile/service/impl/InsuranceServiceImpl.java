@@ -1,7 +1,9 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
+import com.enigma.D_Distance_Mobile.constant.EColorNotif;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.dto.request.ActivityLogRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InsuranceResponse;
@@ -37,6 +39,7 @@ public class InsuranceServiceImpl implements InsuranceService {
     private final InsuranceRepository insuranceRepository;
     private final MerchantService merchantService;
     private final FileService fileService;
+    private final ActivityLogService activityLogService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -81,6 +84,16 @@ public class InsuranceServiceImpl implements InsuranceService {
                 .waktuPengajuan(LocalDateTime.now())
                 .build();
         insuranceRepository.saveAndFlush(insurance);
+
+        //create notif
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .dateTime(LocalDateTime.now())
+                .title("Pengajuan insurance " + insurance.getStatusSurvey())
+                .desc("Pengajuan insurance " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey())
+                .eColorNotif(EColorNotif.YELLOW)
+                .build();
+        activityLogService.create(activityLogRequest, userCredential);
+
         return mapToResponse(insurance);
     }
 
@@ -129,6 +142,22 @@ public class InsuranceServiceImpl implements InsuranceService {
         insurance.setStatusSurvey(request.getInstallemnt());
         insurance.setRejection(request.getRejection());
         insuranceRepository.saveAndFlush(insurance);
+
+        //create notif
+        EColorNotif eColorNotif = EColorNotif.YELLOW;
+        if(insurance.getStatusSurvey() == EInstallemnt.DITERIMA){
+            eColorNotif = EColorNotif.GREEN;
+        } else if (insurance.getStatusSurvey() == EInstallemnt.DITOLAK){
+            eColorNotif = EColorNotif.RED;
+        }
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .dateTime(LocalDateTime.now())
+                .title("Pengajuan insurance " + insurance.getStatusSurvey())
+                .desc("Pengajuan insurance " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey())
+                .eColorNotif(eColorNotif)
+                .build();
+        activityLogService.create(activityLogRequest, insurance.getMerchant().getUserCredential());
+
         return mapToResponse(insurance);
     }
 

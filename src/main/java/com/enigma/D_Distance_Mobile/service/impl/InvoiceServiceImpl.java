@@ -1,11 +1,9 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
+import com.enigma.D_Distance_Mobile.constant.EColorNotif;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.ERole;
-import com.enigma.D_Distance_Mobile.dto.request.CekTagihanBulananRequest;
-import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateTenorRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.InvoiceRepository;
@@ -41,7 +39,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final DistributorService distributorService;
     private final InterestService interestService;
     private final PaymentService paymentService;
-
+    private final ActivityLogService activityLogService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -74,6 +72,16 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .approval(EInstallemnt.DALAM_PROSES)
                 .build();
         invoiceRepository.saveAndFlush(invoice);
+
+        //create notif
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .dateTime(LocalDateTime.now())
+                .title("Pengajuan invoice " + invoice.getApproval())
+                .desc("Pengajuan invoice " + invoice.getId() + " ke " + distributor.getName() + " " + invoice.getApproval())
+                .eColorNotif(EColorNotif.YELLOW)
+                .build();
+        activityLogService.create(activityLogRequest, userCredential);
+
         return mapToResponse(invoice);
     }
 
@@ -132,6 +140,21 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setApprovalDate(LocalDate.now());
         invoice.setRejection(request.getAlasanPenolakan());
         invoiceRepository.save(invoice);
+
+        //create notif
+        EColorNotif eColorNotif = EColorNotif.YELLOW;
+        if(invoice.getApproval() == EInstallemnt.DITERIMA){
+            eColorNotif = EColorNotif.GREEN;
+        } else if (invoice.getApproval() == EInstallemnt.DITOLAK){
+            eColorNotif = EColorNotif.RED;
+        }
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .dateTime(LocalDateTime.now())
+                .title("Pengajuan invoice " + invoice.getApproval())
+                .desc("Pengajuan invoice " + invoice.getId() + " ke Danamon " + invoice.getApproval())
+                .eColorNotif(eColorNotif)
+                .build();
+        activityLogService.create(activityLogRequest, invoice.getMerchant().getUserCredential());
 
         return mapToResponse(invoice);
     }
