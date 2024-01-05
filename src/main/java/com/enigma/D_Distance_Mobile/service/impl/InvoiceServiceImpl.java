@@ -73,14 +73,22 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .build();
         invoiceRepository.saveAndFlush(invoice);
 
-        //create notif
+        //create notif aplication
         ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
                 .dateTime(LocalDateTime.now())
                 .title("Pengajuan invoice " + invoice.getApproval())
-                .desc("Pengajuan invoice " + invoice.getId() + " ke " + distributor.getName() + " " + invoice.getApproval())
+                .desc("Pengajuan invoice " + invoice.getId() + " dari " + merchant.getName() + " " + invoice.getApproval())
                 .eColorNotif(EColorNotif.YELLOW)
                 .build();
-        activityLogService.create(activityLogRequest, userCredential);
+        activityLogService.create(activityLogRequest, distributor.getUserCredential());
+
+        //Send notif email
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(distributor.getUserCredential().getEmail());
+        mailMessage.setSubject("Pengajuan invoice " + invoice.getApproval());
+        mailMessage.setText("Pengajuan invoice " + invoice.getId() + " dari " + merchant.getName() + " " + invoice.getApproval());
+        emailService.sendEmail(mailMessage);
 
         return mapToResponse(invoice);
     }
@@ -128,12 +136,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public InvoiceResponse updateById(UpdateInvoiceRequest request) {
-        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+//        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
-        }
+//        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+//        }
 
         Invoice invoice = getInvoiceById(request.getId());
         invoice.setApproval(request.getInstallemnt());
@@ -141,7 +149,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setRejection(request.getAlasanPenolakan());
         invoiceRepository.save(invoice);
 
-        //create notif
+        //create notif aplication
         EColorNotif eColorNotif = EColorNotif.YELLOW;
         if(invoice.getApproval() == EInstallemnt.DITERIMA){
             eColorNotif = EColorNotif.GREEN;
@@ -155,6 +163,14 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .eColorNotif(eColorNotif)
                 .build();
         activityLogService.create(activityLogRequest, invoice.getMerchant().getUserCredential());
+
+        //Send notif email
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(invoice.getMerchant().getUserCredential().getEmail());
+        mailMessage.setSubject("Pengajuan invoice " + invoice.getApproval());
+        mailMessage.setText("Pengajuan invoice " + invoice.getId() + " ke Danamon " + invoice.getApproval());
+        emailService.sendEmail(mailMessage);
 
         return mapToResponse(invoice);
     }

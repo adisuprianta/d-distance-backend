@@ -84,16 +84,6 @@ public class InsuranceServiceImpl implements InsuranceService {
                 .waktuPengajuan(LocalDateTime.now())
                 .build();
         insuranceRepository.saveAndFlush(insurance);
-
-        //create notif
-        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
-                .dateTime(LocalDateTime.now())
-                .title("Pengajuan insurance " + insurance.getStatusSurvey())
-                .desc("Pengajuan insurance " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey())
-                .eColorNotif(EColorNotif.YELLOW)
-                .build();
-        activityLogService.create(activityLogRequest, userCredential);
-
         return mapToResponse(insurance);
     }
 
@@ -143,20 +133,30 @@ public class InsuranceServiceImpl implements InsuranceService {
         insurance.setRejection(request.getRejection());
         insuranceRepository.saveAndFlush(insurance);
 
-        //create notif
+        //create notif aplication
         EColorNotif eColorNotif = EColorNotif.YELLOW;
         if(insurance.getStatusSurvey() == EInstallemnt.DITERIMA){
             eColorNotif = EColorNotif.GREEN;
         } else if (insurance.getStatusSurvey() == EInstallemnt.DITOLAK){
             eColorNotif = EColorNotif.RED;
+        } else if (insurance.getStatusSurvey() == EInstallemnt.ON_SURVEY){
+            eColorNotif = EColorNotif.YELLOW;
         }
         ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
                 .dateTime(LocalDateTime.now())
-                .title("Pengajuan insurance " + insurance.getStatusSurvey())
-                .desc("Pengajuan insurance " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey())
+                .title("Pengajuan jaminan " + insurance.getStatusSurvey())
+                .desc("Pengajuan jaminan " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey())
                 .eColorNotif(eColorNotif)
                 .build();
         activityLogService.create(activityLogRequest, insurance.getMerchant().getUserCredential());
+
+        //Send notif email
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(insurance.getMerchant().getUserCredential().getEmail());
+        mailMessage.setSubject("Pengajuan jaminan " + insurance.getStatusSurvey());
+        mailMessage.setText("Pengajuan jaminan " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey());
+        emailService.sendEmail(mailMessage);
 
         return mapToResponse(insurance);
     }
