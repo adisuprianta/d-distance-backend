@@ -1,7 +1,9 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
+import com.enigma.D_Distance_Mobile.constant.EColorNotif;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.dto.request.ActivityLogRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InsuranceResponse;
@@ -37,6 +39,7 @@ public class InsuranceServiceImpl implements InsuranceService {
     private final InsuranceRepository insuranceRepository;
     private final MerchantService merchantService;
     private final FileService fileService;
+    private final ActivityLogService activityLogService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -131,6 +134,32 @@ public class InsuranceServiceImpl implements InsuranceService {
         insurance.setRejection(request.getRejection());
         insurance.setLimitKredit(request.getLimit());
         insuranceRepository.saveAndFlush(insurance);
+
+        //create notif aplication
+        EColorNotif eColorNotif = EColorNotif.YELLOW;
+        if(insurance.getStatusSurvey() == EInstallemnt.DITERIMA){
+            eColorNotif = EColorNotif.GREEN;
+        } else if (insurance.getStatusSurvey() == EInstallemnt.DITOLAK){
+            eColorNotif = EColorNotif.RED;
+        } else if (insurance.getStatusSurvey() == EInstallemnt.ON_SURVEY){
+            eColorNotif = EColorNotif.YELLOW;
+        }
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .dateTime(LocalDateTime.now())
+                .title("Pengajuan jaminan " + insurance.getStatusSurvey())
+                .desc("Pengajuan jaminan " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey())
+                .eColorNotif(eColorNotif)
+                .build();
+        activityLogService.create(activityLogRequest, insurance.getMerchant().getUserCredential());
+
+        //Send notif email
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(insurance.getMerchant().getUserCredential().getEmail());
+        mailMessage.setSubject("Pengajuan jaminan " + insurance.getStatusSurvey());
+        mailMessage.setText("Pengajuan jaminan " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey());
+        emailService.sendEmail(mailMessage);
+
         return mapToResponse(insurance);
     }
 

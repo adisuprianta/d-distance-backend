@@ -16,5 +16,6 @@ public interface AdminService {
     AdminResponse update(UpdateAdminRequest request);
     List<AdminResponse> getAll();
     AdminResponse getById(String id);
+    AdminResponse getByUser();
     void changePassword(AkunChangePasswordRequest request);
 }
