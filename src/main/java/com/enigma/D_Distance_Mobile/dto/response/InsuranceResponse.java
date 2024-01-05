@@ -18,4 +18,5 @@ public class InsuranceResponse {
     private String urlSiu;
     private String urlAgunan;
     private String rejection;
+    private Long limit;
 }

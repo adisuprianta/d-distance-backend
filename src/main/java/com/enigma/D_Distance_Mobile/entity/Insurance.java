@@ -46,5 +46,7 @@ public class Insurance {
     @Column(name = "waktu_pengajuan")
     private LocalDateTime waktuPengajuan;
     private String rejection;
+    @Column(name = "limit_kredit")
+    private Long limitKredit;
 
 }

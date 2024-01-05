@@ -79,6 +79,7 @@ public class InsuranceServiceImpl implements InsuranceService {
                 .agunan(agunan)
                 .statusSurvey(EInstallemnt.DALAM_PROSES)
                 .waktuPengajuan(LocalDateTime.now())
+                .limitKredit(0L)
                 .build();
         insuranceRepository.saveAndFlush(insurance);
         return mapToResponse(insurance);
@@ -128,6 +129,7 @@ public class InsuranceServiceImpl implements InsuranceService {
         Insurance insurance = getInsurance(request.getId());
         insurance.setStatusSurvey(request.getInstallemnt());
         insurance.setRejection(request.getRejection());
+        insurance.setLimitKredit(request.getLimit());
         insuranceRepository.saveAndFlush(insurance);
         return mapToResponse(insurance);
     }
@@ -164,6 +166,7 @@ public class InsuranceServiceImpl implements InsuranceService {
                 .status(insurance.getStatusSurvey().name())
                 .nameStore(insurance.getMerchant().getName())
                 .rejection(insurance.getRejection())
+                .limit(insurance.getLimitKredit())
                 .build();
     }
 }
