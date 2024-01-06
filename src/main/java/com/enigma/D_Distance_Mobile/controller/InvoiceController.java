@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @RestController
@@ -50,19 +51,23 @@ public class InvoiceController {
             @RequestParam Long jumlahTagihan,
 
             @RequestParam("tanggalTagihan")
-            @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm:ss") LocalDateTime tanggalTagihan,
+            @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") String tanggalTagihan,
 
             @RequestParam("tanggalJatuhTempo")
             @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate tanggalJatuhTempo,
 
             @RequestParam String otp
     ){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        // Lakukan konversi String ke LocalDateTime
+        LocalDateTime dateTime = LocalDateTime.parse(tanggalTagihan, formatter);
         NewInvoiceRequest request = NewInvoiceRequest.builder()
                 .invoice(invoice)
                 .judul(judul)
                 .idDistributor(idDistributor)
                 .jumlahTagihan(jumlahTagihan)
-                .tanggalTagihan(tanggalTagihan)
+                .tanggalTagihan(dateTime)
                 .tanggalJatuhTempo(tanggalJatuhTempo)
                 .otp(otp)
                 .build();
