@@ -83,7 +83,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .desc("Pengajuan invoice " + invoice.getId() + " dari " + merchant.getName() + " " + invoice.getApproval())
                 .eColorNotif(EColorNotif.YELLOW)
                 .build();
-        activityLogService.create(activityLogRequest, userCredential);
+        activityLogService.create(activityLogRequest, distributor.getUserCredential());
 
         //Send notif email
         SimpleMailMessage mailMessage = new SimpleMailMessage();

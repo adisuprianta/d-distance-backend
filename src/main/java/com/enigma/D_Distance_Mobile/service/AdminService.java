@@ -5,6 +5,7 @@ import com.enigma.D_Distance_Mobile.dto.request.NewAdminRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateAdminRequest;
 import com.enigma.D_Distance_Mobile.dto.response.AdminResponse;
 import com.enigma.D_Distance_Mobile.entity.Admin;
+import com.enigma.D_Distance_Mobile.entity.UserCredential;
 
 import java.util.List;
 
@@ -17,5 +18,6 @@ public interface AdminService {
     List<AdminResponse> getAll();
     AdminResponse getById(String id);
     AdminResponse getByUser();
+    Admin findByUser(UserCredential userCredential);
     void changePassword(AkunChangePasswordRequest request);
 }

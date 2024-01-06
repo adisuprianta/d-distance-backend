@@ -139,6 +139,13 @@ public class DistributorServiceImpl implements DistributorService {
     }
 
     @Override
+    public Distributor findByUser(UserCredential userCredential) {
+        return distributorRepository.findByUserCredential(userCredential).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Distributor not found")
+        );
+    }
+
+    @Override
     public void sendOtp() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();

@@ -6,13 +6,11 @@ import com.enigma.D_Distance_Mobile.dto.request.ActivityLogRequest;
 import com.enigma.D_Distance_Mobile.dto.response.ActivityLogResponse;
 import com.enigma.D_Distance_Mobile.dto.response.AdminResponse;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
-import com.enigma.D_Distance_Mobile.entity.ActivityLog;
-import com.enigma.D_Distance_Mobile.entity.Admin;
-import com.enigma.D_Distance_Mobile.entity.Merchant;
-import com.enigma.D_Distance_Mobile.entity.UserCredential;
+import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.ActivityLogRepository;
 import com.enigma.D_Distance_Mobile.service.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -23,7 +21,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-
+@Slf4j
 public class ActivityLogServiceImpl implements ActivityLogService {
     private final AdminService adminService;
     private final DistributorService distributorService;
@@ -33,6 +31,7 @@ public class ActivityLogServiceImpl implements ActivityLogService {
 
     @Override
     public ActivityLogResponse create(ActivityLogRequest request, UserCredential userCredential) {
+      log.info("info: "+userCredential.getId()+userCredential.getRole());
         ActivityLog activityLog = ActivityLog.builder()
                 //User penerima notif
                 .userCredential(userCredential)
@@ -58,10 +57,10 @@ public class ActivityLogServiceImpl implements ActivityLogService {
         String username = "";
 
         if(activityLog.getUserCredential().getRole() == ERole.ROLE_ADMIN){
-            AdminResponse adminResponse = adminService.getByUser();
+            Admin adminResponse = adminService.findByUser(activityLog.getUserCredential());
             username = adminResponse.getName();
         } else if(activityLog.getUserCredential().getRole() == ERole.ROLE_DISTRIBUTOR){
-            DistributorResponse distributorResponse = distributorService.getByUser();
+            Distributor distributorResponse = distributorService.findByUser(activityLog.getUserCredential());
             username = distributorResponse.getName();
         } else if (activityLog.getUserCredential().getRole() == ERole.ROLE_MERCHANT) {
             Merchant merchant = merchantService.findByUser(activityLog.getUserCredential());
