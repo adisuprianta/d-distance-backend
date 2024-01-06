@@ -75,7 +75,7 @@ public class UserServiceImpl implements UserService {
 
             mailMessage.setFrom(formMail);
             mailMessage.setTo(userCredential.getEmail());
-            mailMessage.setSubject("Welcome to DDistance! Your Account Informatio");
+            mailMessage.setSubject("Welcome to DDistance! Your Account Information");
             mailMessage.setText("Welcome to DDistance! We are delighted to have you on board. Below are your account details:\n" +
                     "\n" +
                     "Email: "+userCredential.getEmail()+

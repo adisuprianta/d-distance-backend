@@ -1,6 +1,7 @@
 package com.enigma.D_Distance_Mobile.controller;
 
 import com.enigma.D_Distance_Mobile.dto.request.AuthRequest;
+import com.enigma.D_Distance_Mobile.dto.request.EmailRequest;
 import com.enigma.D_Distance_Mobile.dto.request.LoginRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.LoginResponse;
@@ -9,6 +10,7 @@ import com.enigma.D_Distance_Mobile.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -51,6 +53,16 @@ public class AuthController {
                 .build();
         return ResponseEntity
                 .status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @PutMapping("/reset-password-web")
+    public ResponseEntity<?> resetPasswordWeb(@RequestBody EmailRequest emailRequest){
+        authService.resetPasswordWeb(emailRequest);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("Password reset email sent successfully.")
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
 }
