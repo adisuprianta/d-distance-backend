@@ -9,6 +9,7 @@ import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.InvoiceRepository;
 import com.enigma.D_Distance_Mobile.service.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InvoiceServiceImpl implements InvoiceService {
     private final OtpService otpService;
     private final EmailService emailService;
@@ -58,6 +60,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         String fileInvoice = fileService.createFile(request.getInvoice());
         Merchant merchant = merchantService.findByUser(userCredential);
         Distributor distributor = distributorService.getDistributorById(request.getIdDistributor());
+        log.info("id: "+request.getIdDistributor());
         Interest interestResponse = interestService.findById();
 
         Invoice invoice = Invoice.builder()
@@ -80,7 +83,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .desc("Pengajuan invoice " + invoice.getId() + " dari " + merchant.getName() + " " + invoice.getApproval())
                 .eColorNotif(EColorNotif.YELLOW)
                 .build();
-        activityLogService.create(activityLogRequest, distributor.getUserCredential());
+        activityLogService.create(activityLogRequest, userCredential);
 
         //Send notif email
         SimpleMailMessage mailMessage = new SimpleMailMessage();
