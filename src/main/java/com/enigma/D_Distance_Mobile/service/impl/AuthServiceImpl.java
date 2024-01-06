@@ -2,6 +2,7 @@ package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.AuthRequest;
+import com.enigma.D_Distance_Mobile.dto.request.EmailRequest;
 import com.enigma.D_Distance_Mobile.dto.request.LoginRequest;
 import com.enigma.D_Distance_Mobile.dto.response.LoginResponse;
 import com.enigma.D_Distance_Mobile.dto.response.RegisterResponse;
@@ -30,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.security.SecureRandom;
 import java.util.Optional;
 
 @Service
@@ -160,6 +162,49 @@ public class AuthServiceImpl implements AuthService {
                 .token(token)
                 .role(user.getRole().name())
                 .build();
+    }
+
+    public static String generateRandomPassword(int length) {
+        // Karakter yang akan digunakan dalam password
+        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
+
+        // Buat objek SecureRandom untuk menghasilkan angka acak yang lebih aman
+        SecureRandom random = new SecureRandom();
+
+        // StringBuilder untuk menyusun karakter-karakter acak
+        StringBuilder password = new StringBuilder(length);
+
+        // Loop untuk menghasilkan password dengan panjang yang diinginkan
+        for (int i = 0; i < length; i++) {
+            // Ambil karakter acak dari string characters
+            int index = random.nextInt(characters.length());
+            char randomChar = characters.charAt(index);
+
+            // Tambahkan karakter acak ke StringBuilder
+            password.append(randomChar);
+        }
+
+        return password.toString();
+    }
+
+    @Override
+    public void resetPasswordWeb(EmailRequest emailRequest) {
+        UserCredential userCredential = userCredentialRepository.findByEmail(emailRequest.getEmail())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email not found"));
+
+        int length = 8;
+        String password = generateRandomPassword(length);
+
+        userCredential.setPassword(bCryptUtil.hashPassword(password));
+        userCredentialRepository.save(userCredential);
+
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(userCredential.getEmail());
+        mailMessage.setSubject("Welcome to DDistance! Your Account Information");
+        mailMessage.setText("Welcome to DDistance! You have requested a password reset \n" +
+                "Here is your default password: "+password);
+        emailService.sendEmail(mailMessage);
     }
 
     private RegisterResponse mapToResponse(UserCredential userCredential) {
