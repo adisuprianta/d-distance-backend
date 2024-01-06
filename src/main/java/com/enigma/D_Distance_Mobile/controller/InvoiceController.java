@@ -10,7 +10,6 @@ import com.enigma.D_Distance_Mobile.service.InvoiceService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -48,10 +47,8 @@ public class InvoiceController {
             @RequestParam String judul,
             @RequestParam String idDistributor,
             @RequestParam Long jumlahTagihan,
-            @RequestParam("tanggalTagihan")
-            @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm:ss") LocalDateTime tanggalTagihan,
-            @RequestParam("tanggalJatuhTempo")
-            @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate tanggalJatuhTempo,
+            @RequestParam LocalDateTime tanggalTagihan,
+            @RequestParam LocalDate tanggalJatuhTempo,
             @RequestParam String otp
     ){
         NewInvoiceRequest request = NewInvoiceRequest.builder()
