@@ -51,14 +51,14 @@ public class InvoiceController {
             @RequestParam Long jumlahTagihan,
 
             @RequestParam("tanggalTagihan")
-            @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") String tanggalTagihan,
+            @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm:ss") String tanggalTagihan,
 
             @RequestParam("tanggalJatuhTempo")
             @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate tanggalJatuhTempo,
 
             @RequestParam String otp
     ){
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
 
         // Lakukan konversi String ke LocalDateTime
         LocalDateTime dateTime = LocalDateTime.parse(tanggalTagihan, formatter);

@@ -39,7 +39,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final DistributorService distributorService;
     private final InterestService interestService;
     private final PaymentService paymentService;
-    private final ActivityLogService activityLogService;
+    private final NotificationService notificationService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -48,12 +48,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public InvoiceResponse create(NewInvoiceRequest request) {
-        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+//        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
-        }
+//        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+//        }
 
         String fileInvoice = fileService.createFile(request.getInvoice());
         Merchant merchant = merchantService.findByUser(userCredential);
@@ -74,13 +74,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoiceRepository.saveAndFlush(invoice);
 
         //create notif aplication
-        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+        NotificationRequest notificationRequest = NotificationRequest.builder()
                 .dateTime(LocalDateTime.now())
                 .title("Pengajuan invoice " + invoice.getApproval())
                 .desc("Pengajuan invoice " + invoice.getId() + " dari " + merchant.getName() + " " + invoice.getApproval())
                 .eColorNotif(EColorNotif.YELLOW)
                 .build();
-        activityLogService.create(activityLogRequest, distributor.getUserCredential());
+        notificationService.create(notificationRequest, distributor.getUserCredential());
 
         //Send notif email
         SimpleMailMessage mailMessage = new SimpleMailMessage();
@@ -156,13 +156,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         } else if (invoice.getApproval() == EInstallemnt.DITOLAK){
             eColorNotif = EColorNotif.RED;
         }
-        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+        NotificationRequest notificationRequest = NotificationRequest.builder()
                 .dateTime(LocalDateTime.now())
                 .title("Pengajuan invoice " + invoice.getApproval())
                 .desc("Pengajuan invoice " + invoice.getId() + " ke Danamon " + invoice.getApproval())
                 .eColorNotif(eColorNotif)
                 .build();
-        activityLogService.create(activityLogRequest, invoice.getMerchant().getUserCredential());
+        notificationService.create(notificationRequest, invoice.getMerchant().getUserCredential());
 
         //Send notif email
         SimpleMailMessage mailMessage = new SimpleMailMessage();

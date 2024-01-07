@@ -3,7 +3,7 @@ package com.enigma.D_Distance_Mobile.service.impl;
 import com.enigma.D_Distance_Mobile.constant.EColorNotif;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.ERole;
-import com.enigma.D_Distance_Mobile.dto.request.ActivityLogRequest;
+import com.enigma.D_Distance_Mobile.dto.request.NotificationRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InsuranceResponse;
@@ -39,7 +39,7 @@ public class InsuranceServiceImpl implements InsuranceService {
     private final InsuranceRepository insuranceRepository;
     private final MerchantService merchantService;
     private final FileService fileService;
-    private final ActivityLogService activityLogService;
+    private final NotificationService notificationService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -144,13 +144,13 @@ public class InsuranceServiceImpl implements InsuranceService {
         } else if (insurance.getStatusSurvey() == EInstallemnt.ON_SURVEY){
             eColorNotif = EColorNotif.YELLOW;
         }
-        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+        NotificationRequest notificationRequest = NotificationRequest.builder()
                 .dateTime(LocalDateTime.now())
                 .title("Pengajuan jaminan " + insurance.getStatusSurvey())
                 .desc("Pengajuan jaminan " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey())
                 .eColorNotif(eColorNotif)
                 .build();
-        activityLogService.create(activityLogRequest, insurance.getMerchant().getUserCredential());
+        notificationService.create(notificationRequest, insurance.getMerchant().getUserCredential());
 
         //Send notif email
         SimpleMailMessage mailMessage = new SimpleMailMessage();

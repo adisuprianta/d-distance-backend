@@ -1,9 +1,8 @@
 package com.enigma.D_Distance_Mobile.controller;
 
-import com.enigma.D_Distance_Mobile.dto.response.ActivityLogResponse;
+import com.enigma.D_Distance_Mobile.dto.response.NotificationResponse;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
-import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
-import com.enigma.D_Distance_Mobile.service.ActivityLogService;
+import com.enigma.D_Distance_Mobile.service.NotificationService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,17 +16,17 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @SecurityRequirement(name = "Bearer Authentication")
-@RequestMapping("/api/activity-log")
-public class ActivityLogController {
-    private final ActivityLogService activityLogService;
+@RequestMapping("/api/notification")
+public class NotificationController {
+    private final NotificationService notificationService;
 
     @GetMapping
     public ResponseEntity<?> getAllByUser(){
-        List<ActivityLogResponse> activityLogResponses = activityLogService.getAllByUser();
+        List<NotificationResponse> notificationRespons = notificationService.getAllByUser();
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get all by user activity log")
                 .statusCode(HttpStatus.OK.value())
-                .data(activityLogResponses)
+                .data(notificationRespons)
                 .build();
         return ResponseEntity
                 .status(HttpStatus.OK)
