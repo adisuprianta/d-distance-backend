@@ -61,7 +61,6 @@ public class AuthServiceImpl implements AuthService {
                 .password(password)
                 .name("admin")
                 .build());
-        System.out.println("cek init");
     }
 
 
