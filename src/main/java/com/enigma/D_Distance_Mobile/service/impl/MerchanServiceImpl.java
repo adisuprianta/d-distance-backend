@@ -57,6 +57,13 @@ public class MerchanServiceImpl implements MerchantService {
         }
     }
 
+    @Override
+    public Merchant updateBalance(UserCredential userCredential, Double balance) {
+        Merchant merchant = findByUser(userCredential);
+        merchant.setBalance((long) (merchant.getBalance()-balance));
+        return merchantRepository.save(merchant);
+    }
+
     public void sendOtp() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
@@ -148,6 +155,12 @@ public class MerchanServiceImpl implements MerchantService {
         return merchantRepository.findMerchantByUserCredential(userCredential).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND,"merchant not found")
         );
+    }
+
+    @Override
+    public Merchant findById(String id) {
+        return merchantRepository
+                .findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "merchant not found"));
     }
 
     public MerchantResponse getById(String id){

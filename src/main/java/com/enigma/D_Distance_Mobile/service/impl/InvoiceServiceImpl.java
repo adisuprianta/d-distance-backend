@@ -116,20 +116,21 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public List<InvoiceResponse> getAll() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-
-        if(userCredential.getRole() == ERole.ROLE_MERCHANT){
-            Merchant merchant = merchantService.findByUser(userCredential);
-            List<Invoice> invoices = invoiceRepository.findAllByMerchant(merchant);
-            return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
-        } else if (userCredential.getRole() == ERole.ROLE_DISTRIBUTOR) {
-            Merchant merchant = merchantService.findByUser(userCredential);
-            List<Invoice> invoices = invoiceRepository.findAllByMerchant(merchant);
-            return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
-        }
-
         List<Invoice> invoices = invoiceRepository.findAll();
+        return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<InvoiceResponse> getAllByMerchant(String id) {
+        Merchant merchant = merchantService.findById(id);
+        List<Invoice> invoices = invoiceRepository.findAllByMerchant(merchant);
+        return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<InvoiceResponse> getAllByDistributor(String id) {
+        Distributor distributor = distributorService.getDistributorById(id);
+        List<Invoice> invoices = invoiceRepository.findAllByDistributor(distributor);
         return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
@@ -182,6 +183,11 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
+    public Invoice findById(String id) {
+        return getInvoiceById(id);
+    }
+
+    @Override
     public InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request) {
         Invoice invoice = getInvoiceById(request.getId());
         Double pembayaran = (double) (invoice.getTotalAmount()/request.getTenor());
@@ -225,15 +231,16 @@ public class InvoiceServiceImpl implements InvoiceService {
         LocalDate jatuhTempo = invoice.getDueDate().plusDays(7);
         sisaHutang = Double.valueOf(invoice.getTotalAmount());
         for (int i = 0; i < request.getTenor(); i++) {
-            sisaHutang-=pembayaran;
             Payment payment = Payment.builder()
                     .invoice(invoice)
                     .amount(pemabyaranPerBulan)
                     .status(false)
+                    .bunga(totalBunga)
                     .jatuhTempo(jatuhTempo)
                     .sisaHutang(sisaHutang)
                     .build();
             paymentService.create(payment);
+            sisaHutang-=pembayaran;
             jatuhTempo=jatuhTempo.plusDays(30);
         }
         InvoiceResponse invoiceResponse = mapToResponse(invoice);

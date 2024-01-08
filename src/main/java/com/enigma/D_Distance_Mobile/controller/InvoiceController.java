@@ -141,4 +141,26 @@ public class InvoiceController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
+    @GetMapping("/{id}/distributor")
+    public ResponseEntity<?> getAllByDistributor(@PathVariable String id){
+        List<InvoiceResponse> invoiceResponses = invoiceService.getAllByDistributor(id);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get all invoice by distributor")
+                .statusCode(HttpStatus.OK.value())
+                .data(invoiceResponses)
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+    @GetMapping("/{id}/merchant")
+    public ResponseEntity<?> getAllByMerchant(@PathVariable String id){
+        List<InvoiceResponse> invoiceResponses = invoiceService.getAllByMerchant(id);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get all by invoice by merchant")
+                .statusCode(HttpStatus.OK.value())
+                .data(invoiceResponses)
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
 }

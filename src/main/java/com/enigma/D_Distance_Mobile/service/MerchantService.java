@@ -11,9 +11,11 @@ import java.util.List;
 
 public interface MerchantService {
     Merchant save(Merchant merchant);
+    Merchant updateBalance(UserCredential userCredential, Double balance);
 
     List<MerchantResponse> findAll();
     Merchant findByUser(UserCredential userCredential);
+    Merchant findById(String id);
     MerchantResponse getById(String id);
 
     MerchantResponse update(UpdateMerchantRequest request);
