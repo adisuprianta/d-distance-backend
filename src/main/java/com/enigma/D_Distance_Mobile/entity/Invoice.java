@@ -43,7 +43,7 @@ public class Invoice {
 
     @CreatedDate
     @Column(updatable = false,name = "waktu_pengajuan")
-    private LocalDateTime waktuPengajuan;
+    private LocalDate waktuPengajuan;
     @Column(name = "due_date")
     private LocalDate dueDate;
 

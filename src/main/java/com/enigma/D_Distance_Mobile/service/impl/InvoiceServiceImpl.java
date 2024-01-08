@@ -48,12 +48,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public InvoiceResponse create(NewInvoiceRequest request) {
-//        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-//        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
-//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
-//        }
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
 
         String fileInvoice = fileService.createFile(request.getInvoice());
         Merchant merchant = merchantService.findByUser(userCredential);
@@ -136,12 +136,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public InvoiceResponse updateById(UpdateInvoiceRequest request) {
-//        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-//        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
-//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
-//        }
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
 
         Invoice invoice = getInvoiceById(request.getId());
         invoice.setApproval(request.getInstallemnt());
@@ -249,9 +249,9 @@ public class InvoiceServiceImpl implements InvoiceService {
         );
     }
 
-    private Long hitungPenolakan(LocalDateTime waktuPengajuan){
-        LocalDateTime parsedDateTime = LocalDateTime.parse(waktuPengajuan.toString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        LocalDateTime sesudah8Hari = parsedDateTime.plusDays(8);
+    private Long hitungPenolakan(LocalDate waktuPengajuan){
+        LocalDate parsedDateTime = LocalDate.parse(waktuPengajuan.toString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        LocalDate sesudah8Hari = parsedDateTime.plusDays(8);
 
         return ChronoUnit.DAYS.between(LocalDateTime.now(), sesudah8Hari);
     }

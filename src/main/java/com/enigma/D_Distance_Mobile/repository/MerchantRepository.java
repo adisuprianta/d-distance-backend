@@ -10,4 +10,5 @@ import java.util.Optional;
 @Repository
 public interface MerchantRepository extends JpaRepository<Merchant, String> {
     Optional<Merchant> findMerchantByUserCredential(UserCredential userCredential);
+//    Optional<Merchant> findByE
 }

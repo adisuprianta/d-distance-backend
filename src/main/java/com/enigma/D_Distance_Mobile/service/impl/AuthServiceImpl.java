@@ -61,7 +61,9 @@ public class AuthServiceImpl implements AuthService {
                 .password(password)
                 .name("admin")
                 .build());
+        System.out.println("cek init");
     }
+
 
     private void registerSuperAdmin(AuthRequest request) {
         log.info("Start registerSuperAdmin");

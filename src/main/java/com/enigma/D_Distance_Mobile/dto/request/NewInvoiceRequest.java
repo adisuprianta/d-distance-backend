@@ -18,7 +18,7 @@ public class NewInvoiceRequest {
     private String judul;
     private String idDistributor;
     private Long jumlahTagihan;
-    private LocalDateTime tanggalTagihan;
+    private LocalDate tanggalTagihan;
     private LocalDate tanggalJatuhTempo;
     private String otp;
 }
