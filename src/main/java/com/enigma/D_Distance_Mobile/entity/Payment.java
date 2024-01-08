@@ -30,7 +30,7 @@ public class Payment {
     private Double amount;
     @Column(name = "sisa_hutang")
     private Double sisaHutang;
-
+    private Double bunga;
     @ManyToOne
     @JoinColumn(name = "invoice_id")
     @JsonBackReference

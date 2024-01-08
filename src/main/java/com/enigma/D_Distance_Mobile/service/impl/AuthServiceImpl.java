@@ -109,6 +109,17 @@ public class AuthServiceImpl implements AuthService {
                     .path("api/auth/confirm-account")
                     .toUriString();
 
+
+
+            Merchant merchant = Merchant.builder()
+                    .name(request.getName())
+                    .userCredential(userCredential)
+                    .address(request.getAddres())
+                    .phoneNumber(request.getPhoneNumber())
+                    .balance(1000000000000000L)
+                    .pan(request.getPan())
+                    .build();
+            merchantService.save(merchant);
             SimpleMailMessage mailMessage = new SimpleMailMessage();
             mailMessage.setFrom(formMail);
             mailMessage.setTo(userCredential.getEmail());
@@ -116,16 +127,6 @@ public class AuthServiceImpl implements AuthService {
             mailMessage.setText("To confirm your account, please click here : "
                     + url+"?token=" + otp);
             emailService.sendEmail(mailMessage);
-
-            Merchant merchant = Merchant.builder()
-                    .name(request.getName())
-                    .userCredential(userCredential)
-                    .address(request.getAddres())
-                    .phoneNumber(request.getPhoneNumber())
-                    .balance(0L)
-                    .pan(request.getPan())
-                    .build();
-            merchantService.save(merchant);
             return mapToResponse(userCredential);
         } catch (DataIntegrityViolationException e) {
             log.error("Error registerCustomer: {}", e.getMessage());
