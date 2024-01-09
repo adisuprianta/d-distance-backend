@@ -284,6 +284,7 @@ public class InvoiceServiceImpl implements InvoiceService {
             }
             return true;
         }).findFirst().orElse(true);
+        Integer jumlahDiBayar = Math.toIntExact(invoice.getPayment().stream().filter(Payment::getStatus).count());
         return InvoiceResponse.builder()
                 .id(invoice.getId())
                 .judul(invoice.getTitle())
@@ -297,6 +298,9 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .tanggalJatuhTempo(invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")))
                 .rejection(invoice.getRejection())
                 .approvalDate(approval)
+                .statusTenor(invoice.getInstallment())
+                .jumlahPayment(invoice.getPayment().size())
+                .jumlahDiBayar(jumlahDiBayar)
                 .statusPembayaran(statusPembayaran)
                 .build();
     }

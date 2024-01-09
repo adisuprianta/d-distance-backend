@@ -29,5 +29,8 @@ public class InvoiceResponse {
     private Double  bayarPerBulan;
     private Double grandTotal;
     private Boolean statusPembayaran;
+    private Boolean statusTenor;
+    private Integer jumlahPayment;
+    private Integer jumlahDiBayar;
 
 }
