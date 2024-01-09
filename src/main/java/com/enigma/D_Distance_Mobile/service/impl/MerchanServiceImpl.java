@@ -185,7 +185,12 @@ public class MerchanServiceImpl implements MerchantService {
         if (!userCredential.getRole().equals(ERole.ROLE_DISTRIBUTOR)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"user cannot ge merchant");
 
         List<Merchant> merchantList = merchantRepository.findAll();
-        List<Merchant> merchants = merchantList.stream().filter(merchant -> merchant.getUserCredential().equals(userCredential)).toList();
+        List<Merchant> merchants = merchantList.stream().filter(merchant ->
+                        merchant.getInvoice().stream().anyMatch(invoice ->
+                                invoice.getDistributor().getUserCredential().equals(userCredential)
+                        )
+                ).distinct()
+                .toList();
         return merchants.stream().map(this::mapToResponse).collect(Collectors.toList());
 
     }

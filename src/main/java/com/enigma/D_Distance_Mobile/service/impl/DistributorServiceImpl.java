@@ -151,7 +151,15 @@ public class DistributorServiceImpl implements DistributorService {
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
         if (!userCredential.getRole().equals(ERole.ROLE_MERCHANT)) throw  new ResponseStatusException(HttpStatus.BAD_REQUEST,"user cannot get distributor");
         List<Distributor> distributorList = distributorRepository.findAll();
-        List<Distributor> distributors = distributorList.stream().filter(distributor -> distributor.getUserCredential().equals(userCredential)).toList();
+        List<Distributor> distributors = distributorList.stream()
+                .filter(distributor ->
+                        distributor.getInvoice().stream()
+                                .anyMatch(invoice ->
+                                        invoice.getMerchant().getUserCredential().equals(userCredential)
+                                )
+                )
+                .distinct()
+                .toList();
         return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
