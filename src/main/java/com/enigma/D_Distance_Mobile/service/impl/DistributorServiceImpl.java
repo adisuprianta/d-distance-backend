@@ -140,13 +140,7 @@ public class DistributorServiceImpl implements DistributorService {
 
     @Override
     public List<DistributorResponse> findAll() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        if (userCredential.getRole().equals(ERole.ROLE_MERCHANT)){
-            List<Distributor> distributorList = distributorRepository.findAll();
-            List<Distributor> distributors = distributorList.stream().filter(distributor -> distributor.getUserCredential().equals(userCredential)).toList();
-            return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
-        }
+
         List<Distributor> distributors = distributorRepository.findAll();
         return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
     }

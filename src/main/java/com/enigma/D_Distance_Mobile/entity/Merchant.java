@@ -33,10 +33,10 @@ public class Merchant {
     @JoinColumn(name = "user_credential_id", unique = true)
     private UserCredential userCredential;
 
-    @OneToMany(fetch =  FetchType.EAGER)
+    @OneToMany(mappedBy = "merchant")
     @JsonManagedReference
     private List<Invoice> invoice;
-    @OneToMany(fetch =  FetchType.EAGER)
+    @OneToMany(mappedBy = "merchant")
     @JsonManagedReference
     private List<Insurance> insurance;
 }

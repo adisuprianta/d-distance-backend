@@ -34,7 +34,7 @@ public class Distributor {
     @JoinColumn(name = "user_credential_id", unique = true)
     private UserCredential userCredential;
 
-    @OneToMany(fetch =  FetchType.EAGER)
+    @OneToMany(mappedBy = "distributor")
     @JsonManagedReference
     private List<Invoice> invoice;
 
