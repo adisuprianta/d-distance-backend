@@ -75,7 +75,7 @@ public class MerchantController {
                 .body(response);
     }
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','DISTRIBUTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST','DISTRIBUTOR')")
     public  ResponseEntity<?> getMerchantById(@PathVariable String id){
         MerchantResponse merchantResponse = merchantService.getById(id);
         CommonResponse<?> response = CommonResponse.builder()

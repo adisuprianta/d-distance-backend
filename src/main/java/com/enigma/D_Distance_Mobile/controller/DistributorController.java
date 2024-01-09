@@ -52,6 +52,7 @@ public class DistributorController {
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST','MERCHANT')")
     public  ResponseEntity<?> getDistributorById(@PathVariable String id){
         DistributorResponse distributorResponse = distributorService.getById(id);
         CommonResponse<?> response = CommonResponse.builder()

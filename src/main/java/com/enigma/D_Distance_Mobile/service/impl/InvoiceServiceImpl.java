@@ -2,6 +2,7 @@ package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.EColorNotif;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
+import com.enigma.D_Distance_Mobile.constant.EPayment;
 import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
@@ -277,7 +278,12 @@ public class InvoiceServiceImpl implements InvoiceService {
         }else {
             approval=invoice.getApprovalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         }
-
+        Boolean statusPembayaran = invoice.getPayment().stream().map(payment -> {
+            if (!payment.getStatus()){
+                return false;
+            }
+            return true;
+        }).findFirst().orElse(true);
         return InvoiceResponse.builder()
                 .id(invoice.getId())
                 .judul(invoice.getTitle())
@@ -291,6 +297,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .tanggalJatuhTempo(invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")))
                 .rejection(invoice.getRejection())
                 .approvalDate(approval)
+                .statusPembayaran(statusPembayaran)
                 .build();
     }
 

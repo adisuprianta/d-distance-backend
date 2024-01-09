@@ -28,5 +28,6 @@ public class InvoiceResponse {
     private String approvalDate;
     private Double  bayarPerBulan;
     private Double grandTotal;
+    private Boolean statusPembayaran;
 
 }

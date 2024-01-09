@@ -50,21 +50,21 @@ public class InvoiceController {
             @RequestParam String idDistributor,
             @RequestParam Long jumlahTagihan,
 
-            @RequestParam("tanggalTagihan")
-            @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate tanggalTagihan,
+            @RequestParam String tanggalTagihan,
 
-            @RequestParam("tanggalJatuhTempo")
-            @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate tanggalJatuhTempo,
+            @RequestParam String tanggalJatuhTempo,
 
             @RequestParam String otp
     ){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
         NewInvoiceRequest request = NewInvoiceRequest.builder()
                 .invoice(invoice)
                 .judul(judul)
                 .idDistributor(idDistributor)
                 .jumlahTagihan(jumlahTagihan)
-                .tanggalTagihan(tanggalTagihan)
-                .tanggalJatuhTempo(tanggalJatuhTempo)
+                .tanggalTagihan(LocalDate.parse(tanggalTagihan, formatter))
+                .tanggalJatuhTempo(LocalDate.parse(tanggalJatuhTempo,formatter))
                 .otp(otp)
                 .build();
         InvoiceResponse invoiceResponse = invoiceService.create(request);
