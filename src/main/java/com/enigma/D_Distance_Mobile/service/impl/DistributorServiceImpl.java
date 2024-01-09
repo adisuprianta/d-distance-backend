@@ -1,10 +1,7 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
-import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordDistributorRequest;
-import com.enigma.D_Distance_Mobile.dto.request.NewDistributorRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateDistributorRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCredentialRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
 import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
@@ -106,6 +103,35 @@ public class DistributorServiceImpl implements DistributorService {
         }catch (DataIntegrityViolationException e) {
             log.error("Error update: {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.CONFLICT, "data already exist");
+        }
+    }
+
+    @Override
+    public DistributorResponse updateByUser(UpdateUserDistributorRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Distributor distributor = findByUser(userCredential);
+
+        try {
+            validationUtil.validate(request);
+            distributor.setName(request.getName());
+            distributor.setAddress(request.getAddress());
+            distributor.setPhoneNumber(request.getPhoneNumber());
+            distributor.setCompanyId(request.getCompanyId());
+            distributor.setPan(request.getPan());
+            distributorRepository.saveAndFlush(distributor);
+
+            UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
+                    .id(distributor.getUserCredential().getId())
+                    .email(request.getEmail())
+                    .role(ERole.ROLE_DISTRIBUTOR)
+                    .build();
+            userService.update(updateUserCredentialRequest);
+
+            return mapToResponse(distributor);
+        }catch (DataIntegrityViolationException e) {
+            log.error("Error update: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
         }
     }
 

@@ -1,10 +1,7 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
-import com.enigma.D_Distance_Mobile.dto.request.AkunChangePasswordRequest;
-import com.enigma.D_Distance_Mobile.dto.request.NewAdminRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateAdminRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCredentialRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.AdminResponse;
 import com.enigma.D_Distance_Mobile.entity.Admin;
 import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
@@ -99,7 +96,23 @@ public class AdminServiceImpl implements AdminService {
         userService.update(updateUserCredentialRequest);
 
         adminRepository.saveAndFlush(admin);
-//        admin
+
+        return mapToResponse(admin);
+    }
+
+    @Override
+    public AdminResponse updateByUser(UpdateUserAdminRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Admin admin = findByUser(userCredential);
+
+        admin.setAddress(request.getAddress());
+        admin.setName(request.getName());
+        admin.setPhoneNumber(request.getPhoneNumber());
+        adminRepository.saveAndFlush(admin);
+
+        userCredential.setEmail(request.getEmail());
+        userCredentialRepository.save(userCredential);
 
         return mapToResponse(admin);
     }

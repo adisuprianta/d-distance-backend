@@ -94,8 +94,6 @@ public class UserServiceImpl implements UserService {
         userCredential.setISenabled(request.getEnabled());
         userCredential.setRole(request.getRole());
         userCredential.setEmail(request.getEmail());
-
-
         return userCredentialRepository.saveAndFlush(userCredential);
     }
 
