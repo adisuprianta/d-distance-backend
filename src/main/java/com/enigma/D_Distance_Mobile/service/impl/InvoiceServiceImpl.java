@@ -260,10 +260,9 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     private Long hitungPenolakan(LocalDate waktuPengajuan){
-        LocalDate parsedDateTime = LocalDate.parse(waktuPengajuan.toString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        LocalDate sesudah8Hari = parsedDateTime.plusDays(8);
+        LocalDate sesudah8Hari = waktuPengajuan.plusDays(8);
 
-        return ChronoUnit.DAYS.between(LocalDateTime.now(), sesudah8Hari);
+        return ChronoUnit.DAYS.between(LocalDate.now(), sesudah8Hari);
     }
 
     private InvoiceResponse mapToResponse(Invoice invoice){
@@ -286,10 +285,10 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .status(invoice.getApproval().name())
                 .namaToko(invoice.getMerchant().getName())
                 .namaDistributor(invoice.getDistributor().getName())
-                .tanggalTagihan(invoice.getWaktuPengajuan().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                .tanggalTagihan(invoice.getWaktuPengajuan().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")))
                 .otomatisReject(hitungPenolakan(invoice.getWaktuPengajuan()))
                 .jumlahTagihan(invoice.getTotalAmount())
-                .tanggalJatuhTempo(invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                .tanggalJatuhTempo(invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")))
                 .rejection(invoice.getRejection())
                 .approvalDate(approval)
                 .build();
