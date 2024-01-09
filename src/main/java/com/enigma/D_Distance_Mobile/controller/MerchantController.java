@@ -3,6 +3,7 @@ package com.enigma.D_Distance_Mobile.controller;
 import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.ChangePinMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateMerchantRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateUserMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
@@ -100,13 +101,39 @@ public class MerchantController {
                 .status(HttpStatus.OK)
                 .body(response);
     }
+    @GetMapping(value = "/my")
+    @PreAuthorize("hasRole('MERCHANT')")
+    public  ResponseEntity<?> getByUser(){
+        MerchantResponse merchantResponse = merchantService.getByUser();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get merchant by user")
+                .statusCode(HttpStatus.OK.value())
+                .data(merchantResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
 
-    @PutMapping
+    @PutMapping("/updateByAdmin")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateMerchant(@RequestBody UpdateMerchantRequest request){
         MerchantResponse merchantResponse = merchantService.update(request);
         CommonResponse<MerchantResponse> response = CommonResponse.<MerchantResponse>builder()
                 .message("successfully update merchant")
+                .statusCode(HttpStatus.OK.value())
+                .data(merchantResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+    @PutMapping
+    @PreAuthorize("hasRole('MERCHANT')")
+    public ResponseEntity<?> updateByUser(@RequestBody UpdateUserMerchantRequest request){
+        MerchantResponse merchantResponse = merchantService.updateByUser(request);
+        CommonResponse<MerchantResponse> response = CommonResponse.<MerchantResponse>builder()
+                .message("successfully update merchant by user")
                 .statusCode(HttpStatus.OK.value())
                 .data(merchantResponse)
                 .build();

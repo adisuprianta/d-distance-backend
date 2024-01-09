@@ -78,12 +78,25 @@ public class DistributorController {
                 .body(response);
     }
 
-    @PutMapping
+    @PutMapping("/updateByAdmin")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateDistributor(@RequestBody UpdateDistributorRequest request){
         DistributorResponse distributorResponse = distributorService.update(request);
         CommonResponse<DistributorResponse> response = CommonResponse.<DistributorResponse>builder()
-                .message("successfully update distributor")
+                .message("successfully update distributor by admin")
+                .statusCode(HttpStatus.OK.value())
+                .data(distributorResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+    @PutMapping
+    @PreAuthorize("hasRole('DISTRIBUTOR')")
+    public ResponseEntity<?> updateByUser(@RequestBody UpdateUserDistributorRequest request){
+        DistributorResponse distributorResponse = distributorService.updateByUser(request);
+        CommonResponse<DistributorResponse> response = CommonResponse.<DistributorResponse>builder()
+                .message("successfully update distributor by user")
                 .statusCode(HttpStatus.OK.value())
                 .data(distributorResponse)
                 .build();

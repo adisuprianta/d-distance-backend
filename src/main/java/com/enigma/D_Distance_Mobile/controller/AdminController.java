@@ -34,12 +34,25 @@ public class AdminController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
-    @PutMapping
+    @PutMapping("/updateById")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> updateDistributor(@RequestBody UpdateAdminRequest request){
+    public ResponseEntity<?> update(@RequestBody UpdateAdminRequest request){
         AdminResponse adminResponse = adminService.update(request);
         CommonResponse<?> response = CommonResponse.builder()
-                .message("successfully update admin")
+                .message("successfully update admin by id")
+                .statusCode(HttpStatus.OK.value())
+                .data(adminResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+    @PutMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> update(@RequestBody UpdateUserAdminRequest request){
+        AdminResponse adminResponse = adminService.updateByUser(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully update admin by user")
                 .statusCode(HttpStatus.OK.value())
                 .data(adminResponse)
                 .build();
@@ -66,7 +79,20 @@ public class AdminController {
     public ResponseEntity<?> getById(@PathVariable String id){
         AdminResponse adminResponse = adminService.getById(id);
         CommonResponse<?> response = CommonResponse.builder()
-                .message("successfully get by id admin")
+                .message("successfully get by id")
+                .statusCode(HttpStatus.OK.value())
+                .data(adminResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+    @GetMapping(path = "/my")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getByUser(){
+        AdminResponse adminResponse = adminService.getByUser();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get by user")
                 .statusCode(HttpStatus.OK.value())
                 .data(adminResponse)
                 .build();

@@ -24,7 +24,7 @@ public class NotificationController {
     public ResponseEntity<?> getAllByUser(){
         List<NotificationResponse> notificationRespons = notificationService.getAllByUser();
         CommonResponse<?> response = CommonResponse.builder()
-                .message("successfully get all by user activity log")
+                .message("successfully get all by user notification")
                 .statusCode(HttpStatus.OK.value())
                 .data(notificationRespons)
                 .build();

@@ -6,6 +6,7 @@ import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.ChangePinMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateMerchantRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateUserMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
@@ -90,6 +91,7 @@ public class MerchanServiceImpl implements MerchantService {
             merchant.setPhoneNumber(request.getPhoneNumber());
             merchant.setPan(request.getPan());
             merchantRepository.saveAndFlush(merchant);
+
             UserCredential userCredential = userCredentialRepository.findById(merchant.getUserCredential().getId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "merchant not found"));
             userCredential.setISenabled(request.getEnabled());
@@ -100,6 +102,30 @@ public class MerchanServiceImpl implements MerchantService {
         }catch (DataIntegrityViolationException e) {
             log.error("Error update: {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.CONFLICT, "data already exist");
+        }
+    }
+
+    @Override
+    public MerchantResponse updateByUser(UpdateUserMerchantRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Merchant merchant = findByUser(userCredential);
+
+        try {
+            validationUtil.validate(request);
+            merchant.setName(request.getName());
+            merchant.setAddress(request.getAddress());
+            merchant.setPhoneNumber(request.getPhoneNumber());
+            merchant.setPan(request.getPan());
+            merchantRepository.saveAndFlush(merchant);
+
+            userCredential.setEmail(request.getEmail());
+            userCredentialRepository.saveAndFlush(userCredential);
+
+            return mapToResponse(merchant);
+        }catch (DataIntegrityViolationException e) {
+            log.error("Error update: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
         }
     }
 
@@ -169,6 +195,18 @@ public class MerchanServiceImpl implements MerchantService {
         return merchantRepository.findMerchantByUserCredential(userCredential).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND,"merchant not found")
         );
+    }
+
+    @Override
+    // Get profil untuk pengguna login dengan role merchant
+    public MerchantResponse getByUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Merchant merchant = merchantRepository.findMerchantByUserCredential(userCredential).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "merchant not found")
+        );
+
+        return mapToResponse(merchant);
     }
 
     @Override
