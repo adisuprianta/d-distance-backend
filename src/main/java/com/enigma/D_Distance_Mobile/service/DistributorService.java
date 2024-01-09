@@ -14,6 +14,7 @@ public interface DistributorService {
 
     DistributorResponse update (UpdateDistributorRequest request);
     List<DistributorResponse> findAll();
+    List<DistributorResponse> findAllByUserLogin();
     DistributorResponse getById(String id);
     Distributor getDistributorById(String id);
     DistributorResponse getByUser();

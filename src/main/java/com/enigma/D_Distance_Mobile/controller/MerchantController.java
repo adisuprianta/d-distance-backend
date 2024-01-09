@@ -38,6 +38,19 @@ public class MerchantController {
                 .status(HttpStatus.OK)
                 .body(response);
     }
+    @GetMapping("/dashboard")
+    @PreAuthorize("hasRole('DISTRIBUTOR')")
+    public ResponseEntity<?> getMerchant(){
+        List<MerchantResponse> merchantResponses = merchantService.findAllByUserLogin();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get all merchant")
+                .statusCode(HttpStatus.OK.value())
+                .data(merchantResponses)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
 
     @GetMapping("/email/send/token")
     @PreAuthorize("hasRole('MERCHANT')")

@@ -50,6 +50,19 @@ public class DistributorController {
                 .status(HttpStatus.OK)
                 .body(response);
     }
+    @GetMapping("/dashboard")
+    @PreAuthorize("hasRole('MERCHANT')")
+    public ResponseEntity<?> getDistributor(){
+        List<DistributorResponse> distributorResponses = distributorService.findAllByUserLogin();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get all distributor")
+                .statusCode(HttpStatus.OK.value())
+                .data(distributorResponses)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST','MERCHANT')")

@@ -14,6 +14,7 @@ public interface MerchantService {
     Merchant updateBalance(UserCredential userCredential, Double balance);
 
     List<MerchantResponse> findAll();
+    List<MerchantResponse> findAllByUserLogin();
     Merchant findByUser(UserCredential userCredential);
     Merchant findById(String id);
     MerchantResponse getById(String id);

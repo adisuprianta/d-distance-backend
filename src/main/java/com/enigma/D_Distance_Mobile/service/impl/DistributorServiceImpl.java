@@ -126,6 +126,16 @@ public class DistributorServiceImpl implements DistributorService {
     }
 
     @Override
+    public List<DistributorResponse> findAllByUserLogin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (!userCredential.getRole().equals(ERole.ROLE_MERCHANT)) throw  new ResponseStatusException(HttpStatus.BAD_REQUEST,"user cannot get distributor");
+        List<Distributor> distributorList = distributorRepository.findAll();
+        List<Distributor> distributors = distributorList.stream().filter(distributor -> distributor.getUserCredential().equals(userCredential)).toList();
+        return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
+    }
+
+    @Override
     public DistributorResponse getById(String id){
         Distributor distributor = distributorRepository
                 .findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "distributor not found"));
