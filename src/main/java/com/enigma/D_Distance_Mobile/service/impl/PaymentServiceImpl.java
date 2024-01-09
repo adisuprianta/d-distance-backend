@@ -38,7 +38,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final EmailService emailService;
     private final OtpService otpService;
-    private final InvoiceService invoiceService;
+//    private final InvoiceService invoiceService;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -77,9 +77,9 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public List<PaymentResponse> getAllByInvoice(String id) {
-        Invoice invoice = invoiceService.findById(id);
-        List<Payment> payments = paymentRepository.findAllByInvoice(invoice);
-        return payments.stream().map(this::mapToResponse).collect(Collectors.toList());
+        List<Payment> payments = paymentRepository.findAll();
+        List<Payment> collect = payments.stream().filter(payment -> payment.getInvoice().getId().equals(id)).collect(Collectors.toList());
+        return collect.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
     @Override

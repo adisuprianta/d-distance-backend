@@ -1,14 +1,15 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
+import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
+import com.enigma.D_Distance_Mobile.constant.EPayment;
+import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.ChangePinMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateMerchantRequest;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
+import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.entity.Merchant;
-import com.enigma.D_Distance_Mobile.entity.Merchant;
-import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
-import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.MerchantRepository;
 import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
@@ -146,6 +147,13 @@ public class MerchanServiceImpl implements MerchantService {
 
     @Override
     public List<MerchantResponse> findAll() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (userCredential.getRole().equals(ERole.ROLE_DISTRIBUTOR)){
+            List<Merchant> merchantList = merchantRepository.findAll();
+            List<Merchant> merchants = merchantList.stream().filter(merchant -> merchant.getUserCredential().equals(userCredential)).toList();
+            return merchants.stream().map(this::mapToResponse).collect(Collectors.toList());
+        }
         List<Merchant> merchants = merchantRepository.findAll();
         return merchants.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
@@ -172,6 +180,23 @@ public class MerchanServiceImpl implements MerchantService {
 
 
     private MerchantResponse mapToResponse(Merchant merchant) {
+        Long tagihan = merchant.getInsurance().stream().mapToLong(Insurance::getLimitKredit).sum();
+//        EPayment status = distributor.getInvoice().stream().;
+
+        EPayment ePayment = merchant.getInvoice().stream().map(
+                invoice -> {
+                    if (EInstallemnt.DITOLAK.equals(invoice.getApproval())){
+                        return EPayment.GAGAL;
+                    }
+                    Boolean isTrue = invoice.getPayment().stream().anyMatch(
+                            payment -> payment.getTanggalBayar().compareTo(payment.getJatuhTempo())>0
+                    );
+                    if (isTrue){
+                        return EPayment.TIDAK_LANCAR;
+                    }
+                    return EPayment.LANCAR;
+                }
+        ).findFirst().orElse(EPayment.LANCAR);
         return MerchantResponse.builder()
                 .id(merchant.getId())
                 .email(merchant.getUserCredential().getEmail())

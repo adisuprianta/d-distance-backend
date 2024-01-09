@@ -1,5 +1,7 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
+import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
+import com.enigma.D_Distance_Mobile.constant.EPayment;
 import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewDistributorRequest;
@@ -7,6 +9,7 @@ import com.enigma.D_Distance_Mobile.dto.request.UpdateDistributorRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCredentialRequest;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
+import com.enigma.D_Distance_Mobile.entity.Invoice;
 import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.DistributorRepository;
@@ -111,6 +114,13 @@ public class DistributorServiceImpl implements DistributorService {
 
     @Override
     public List<DistributorResponse> findAll() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        if (userCredential.getRole().equals(ERole.ROLE_MERCHANT)){
+            List<Distributor> distributorList = distributorRepository.findAll();
+            List<Distributor> distributors = distributorList.stream().filter(distributor -> distributor.getUserCredential().equals(userCredential)).toList();
+            return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
+        }
         List<Distributor> distributors = distributorRepository.findAll();
         return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
@@ -182,6 +192,23 @@ public class DistributorServiceImpl implements DistributorService {
     }
 
     private DistributorResponse mapToResponse(Distributor distributor) {
+        Long tagihan = distributor.getInvoice().stream().mapToLong(Invoice::getInterest).sum();
+//        EPayment status = distributor.getInvoice().stream().;
+
+        EPayment ePayment = distributor.getInvoice().stream().map(
+                invoice -> {
+                    if (EInstallemnt.DITOLAK.equals(invoice.getApproval())){
+                        return EPayment.GAGAL;
+                    }
+                    Boolean isTrue = invoice.getPayment().stream().anyMatch(
+                            payment -> payment.getTanggalBayar().compareTo(payment.getJatuhTempo())>0
+                            );
+                    if (isTrue){
+                        return EPayment.TIDAK_LANCAR;
+                    }
+                    return EPayment.LANCAR;
+                }
+        ).findFirst().orElse(EPayment.LANCAR);
        return DistributorResponse.builder()
                .id(distributor.getId())
                .enabled(distributor.getUserCredential().isEnabled())
@@ -191,6 +218,8 @@ public class DistributorServiceImpl implements DistributorService {
                 .address(distributor.getAddress())
                 .phoneNumber(distributor.getPhoneNumber())
                 .name(distributor.getName())
+               .status(ePayment)
+               .tagihan(tagihan)
                 .build();
     }
 }

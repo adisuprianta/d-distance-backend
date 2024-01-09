@@ -36,4 +36,7 @@ public class Merchant {
     @OneToMany(fetch =  FetchType.EAGER)
     @JsonManagedReference
     private List<Invoice> invoice;
+    @OneToMany(fetch =  FetchType.EAGER)
+    @JsonManagedReference
+    private List<Insurance> insurance;
 }

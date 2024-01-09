@@ -1,5 +1,6 @@
 package com.enigma.D_Distance_Mobile.dto.response;
 
+import com.enigma.D_Distance_Mobile.constant.EPayment;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,4 +19,6 @@ public class DistributorResponse {
     private Boolean enabled;
     private String pan;
     private String phoneNumber;
+    private EPayment status;
+    private Long tagihan;
 }

@@ -243,6 +243,9 @@ public class InvoiceServiceImpl implements InvoiceService {
             sisaHutang-=pembayaran;
             jatuhTempo=jatuhTempo.plusDays(30);
         }
+        invoice.setRemainingOccurence(request.getTenor());
+        invoice.setInstallment(request.getTenor() > 1);
+
         InvoiceResponse invoiceResponse = mapToResponse(invoice);
         invoiceResponse.setTanggalJatuhTempoPayment(invoice.getDueDate().plusDays(7).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
