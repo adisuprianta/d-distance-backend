@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -229,23 +230,26 @@ public class MerchanServiceImpl implements MerchantService {
 
 
     private MerchantResponse mapToResponse(Merchant merchant) {
-        Long tagihan = merchant.getInsurance().stream().mapToLong(Insurance::getLimitKredit).sum();
+        Long tagihan = Optional.ofNullable(merchant.getInsurance())
+                .map(insurances -> insurances.stream().mapToLong(Insurance::getLimitKredit).sum())
+                .orElse(0L);
 //        EPayment status = distributor.getInvoice().stream().;
 
-        EPayment ePayment = merchant.getInvoice().stream().map(
-                invoice -> {
-                    if (EInstallemnt.DITOLAK.equals(invoice.getApproval())){
-                        return EPayment.GAGAL;
-                    }
-                    Boolean isTrue = invoice.getPayment().stream().anyMatch(
-                            payment -> payment.getTanggalBayar().compareTo(payment.getJatuhTempo())>0
-                    );
-                    if (isTrue){
-                        return EPayment.TIDAK_LANCAR;
-                    }
-                    return EPayment.LANCAR;
-                }
-        ).findFirst().orElse(EPayment.LANCAR);
+        EPayment ePayment = Optional.ofNullable(merchant.getInvoice())
+                        .map(invoices -> invoices.stream().map(invoice -> {
+                            if (EInstallemnt.DITOLAK.equals(invoice.getApproval())) {
+                                return EPayment.GAGAL;
+                            }
+                            Boolean isTrue = invoice.getPayment().stream().anyMatch(
+                                    payment -> payment.getTanggalBayar().compareTo(payment.getJatuhTempo()) > 0
+                            );
+                            if (isTrue) {
+                                return EPayment.TIDAK_LANCAR;
+                            }
+                            return EPayment.LANCAR;
+                        }).findFirst().orElse(EPayment.LANCAR))
+                        .orElse(EPayment.LANCAR);
+
         return MerchantResponse.builder()
                 .id(merchant.getId())
                 .email(merchant.getUserCredential().getEmail())

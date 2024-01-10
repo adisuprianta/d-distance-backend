@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -230,34 +231,38 @@ public class DistributorServiceImpl implements DistributorService {
     }
 
     private DistributorResponse mapToResponse(Distributor distributor) {
-        Long tagihan = distributor.getInvoice().stream().mapToLong(Invoice::getInterest).sum();
+        Long tagihan = Optional.ofNullable(distributor.getInvoice())
+                .map(invoices -> invoices.stream()
+                        .mapToLong(Invoice::getInterest)
+                        .sum())
+                .orElse(0L);
 //        EPayment status = distributor.getInvoice().stream().;
 
-        EPayment ePayment = distributor.getInvoice().stream().map(
-                invoice -> {
-                    if (EInstallemnt.DITOLAK.equals(invoice.getApproval())){
+        EPayment ePayment = Optional.ofNullable(distributor.getInvoice())
+                .map(invoices -> invoices.stream().map(invoice -> {
+                    if (EInstallemnt.DITOLAK.equals(invoice.getApproval())) {
                         return EPayment.GAGAL;
                     }
                     Boolean isTrue = invoice.getPayment().stream().anyMatch(
-                            payment -> payment.getTanggalBayar().compareTo(payment.getJatuhTempo())>0
-                            );
-                    if (isTrue){
+                            payment -> payment.getTanggalBayar().compareTo(payment.getJatuhTempo()) > 0
+                    );
+                    if (isTrue) {
                         return EPayment.TIDAK_LANCAR;
                     }
                     return EPayment.LANCAR;
-                }
-        ).findFirst().orElse(EPayment.LANCAR);
-       return DistributorResponse.builder()
-               .id(distributor.getId())
-               .enabled(distributor.getUserCredential().isEnabled())
+                }).findFirst().orElse(EPayment.LANCAR))
+                .orElse(EPayment.LANCAR);
+        return DistributorResponse.builder()
+                .id(distributor.getId())
+                .enabled(distributor.getUserCredential().isEnabled())
                 .companyId(distributor.getCompanyId())
                 .email(distributor.getUserCredential().getEmail())
                 .pan(distributor.getPan())
                 .address(distributor.getAddress())
                 .phoneNumber(distributor.getPhoneNumber())
                 .name(distributor.getName())
-               .status(ePayment)
-               .tagihan(tagihan)
+                .status(ePayment)
+                .tagihan(tagihan)
                 .build();
     }
 }
