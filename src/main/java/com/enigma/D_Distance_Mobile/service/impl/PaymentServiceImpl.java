@@ -122,7 +122,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .id(payment.getId())
                 .namaToko(payment.getInvoice().getMerchant().getName())
                 .namaDistributor(payment.getInvoice().getDistributor().getName())
-                .tanggalPembayaran(payment.getTanggalBayar().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                .tanggalPembayaran(payment.getTanggalBayar()==null?null:payment.getTanggalBayar().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .tagihan(payment.getAmount())
                 .build();
     }

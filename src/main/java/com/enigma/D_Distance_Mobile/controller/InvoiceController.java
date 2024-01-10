@@ -116,6 +116,7 @@ public class InvoiceController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR','ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getAll(){
         List<InvoiceResponse> invoiceResponses = invoiceService.getAll();
         CommonResponse<?> response = CommonResponse.builder()
