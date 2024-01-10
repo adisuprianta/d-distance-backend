@@ -90,6 +90,7 @@ public class InvoiceController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR','ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getById(@PathVariable String id){
         InvoiceResponse invoiceResponse = invoiceService.getById(id);
         CommonResponse<?> response = CommonResponse.builder()
@@ -116,6 +117,7 @@ public class InvoiceController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR','ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getAll(){
         List<InvoiceResponse> invoiceResponses = invoiceService.getAll();
         CommonResponse<?> response = CommonResponse.builder()
@@ -127,6 +129,7 @@ public class InvoiceController {
                 .body(response);
     }
     @PostMapping("/cekTagihan")
+    @PreAuthorize("hasRole('MERCHANT')")
     public ResponseEntity<?> getTenor(@RequestBody CekTagihanBulananRequest request){
         InvoiceResponse invoiceResponses = invoiceService.cekTagihanBulanan(request);
         CommonResponse<?> response = CommonResponse.builder()
@@ -138,6 +141,7 @@ public class InvoiceController {
                 .body(response);
     }
     @PostMapping("/tenor")
+    @PreAuthorize("hasRole('MERCHANT')")
     public ResponseEntity<?> setTenor(@RequestBody UpdateTenorRequest request){
         InvoiceResponse invoiceResponses = invoiceService.updateTenor(request);
         CommonResponse<?> response = CommonResponse.builder()
@@ -149,6 +153,7 @@ public class InvoiceController {
                 .body(response);
     }
     @GetMapping("/{id}/distributor")
+    @PreAuthorize("hasRole('MERCHANT')")
     public ResponseEntity<?> getAllByDistributor(@PathVariable String id){
         List<InvoiceResponse> invoiceResponses = invoiceService.getAllByDistributor(id);
         CommonResponse<?> response = CommonResponse.builder()
@@ -160,6 +165,7 @@ public class InvoiceController {
                 .body(response);
     }
     @GetMapping("/{id}/merchant")
+    @PreAuthorize("hasRole('DISTRIBUTOR')")
     public ResponseEntity<?> getAllByMerchant(@PathVariable String id){
         List<InvoiceResponse> invoiceResponses = invoiceService.getAllByMerchant(id);
         CommonResponse<?> response = CommonResponse.builder()
