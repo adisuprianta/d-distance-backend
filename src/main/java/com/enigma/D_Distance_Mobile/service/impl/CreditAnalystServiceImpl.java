@@ -4,6 +4,7 @@ import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.dto.request.NewCreditAnalystRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateCreditAnalystRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCredentialRequest;
+import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCreditAnalystRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CreditAnalystResponse;
 import com.enigma.D_Distance_Mobile.entity.CreditAnalyst;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
@@ -17,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -97,6 +100,46 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
         CreditAnalyst creditAnalyst = findById(id);
         return mapToResponse(creditAnalyst);
     }
+
+    @Override
+    public CreditAnalystResponse getByUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+        CreditAnalyst creditAnalyst = creditAnalystRepository.findByUserCredential(userCredential).orElseThrow(
+                ()->new ResponseStatusException(HttpStatus.NOT_FOUND,"admin not found")
+        );
+
+        return mapToResponse(creditAnalyst);
+    }
+
+    @Override
+    public CreditAnalystResponse updateByUser(UpdateUserCreditAnalystRequest request) {
+        validationUtil.validate(request);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+        CreditAnalyst creditAnalyst = creditAnalystRepository.findByUserCredential(userCredential).orElseThrow(
+                ()->new ResponseStatusException(HttpStatus.NOT_FOUND,"admin not found")
+        );
+
+        creditAnalyst.setAddress(request.getAddress());
+        creditAnalyst.setName(request.getName());
+        creditAnalyst.setPhoneNumber(request.getPhoneNumber());
+
+        UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
+                .enabled(request.getEnabled())
+                .id(creditAnalyst.getUserCredential().getId())
+                .role(request.getRole())
+                .email(request.getEmail())
+                .build();
+        userService.update(updateUserCredentialRequest);
+
+        creditAnalystRepository.save(creditAnalyst);
+        return mapToResponse(creditAnalyst);
+    }
+
     private CreditAnalyst findById(String id){
         return creditAnalystRepository.findById(id).orElseThrow(
                 ()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"credit analyst not found")

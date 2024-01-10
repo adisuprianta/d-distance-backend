@@ -1,10 +1,9 @@
 package com.enigma.D_Distance_Mobile.controller;
 
-import com.enigma.D_Distance_Mobile.dto.request.AkunChangePasswordRequest;
-import com.enigma.D_Distance_Mobile.dto.request.NewCreditAnalystRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateCreditAnalystRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.CreditAnalystResponse;
+import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
 import com.enigma.D_Distance_Mobile.service.AdminService;
 import com.enigma.D_Distance_Mobile.service.CreditAnalystService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -37,12 +36,12 @@ public class CreditAnalystController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
-    @PutMapping
+    @PutMapping("/updateByAdmin")
     @PreAuthorize("hasRole('ADMIN')")
     public  ResponseEntity<?> update(@RequestBody UpdateCreditAnalystRequest request){
         CreditAnalystResponse creditAnalystResponse = creditAnalystService.update(request);
         CommonResponse<?> response = CommonResponse.builder()
-                .message("successfully update credit analyst")
+                .message("successfully update credit analyst by admin")
                 .statusCode(HttpStatus.OK.value())
                 .data(creditAnalystResponse)
                 .build();
@@ -50,6 +49,21 @@ public class CreditAnalystController {
                 .status(HttpStatus.OK)
                 .body(response);
     }
+
+    @PutMapping
+    @PreAuthorize("hasRole('CREDIT_ANALYST')")
+    public ResponseEntity<?> updateByUser(@RequestBody UpdateUserCreditAnalystRequest request){
+        CreditAnalystResponse creditAnalystResponse = creditAnalystService.updateByUser(request);
+        CommonResponse<CreditAnalystResponse> response = CommonResponse.<CreditAnalystResponse>builder()
+                .message("successfully update distributor by user")
+                .statusCode(HttpStatus.OK.value())
+                .data(creditAnalystResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getAll(){
@@ -88,4 +102,19 @@ public class CreditAnalystController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
+
+    @PreAuthorize("hasRole('CREDIT_ANALYST')")
+    @GetMapping("/my")
+    public  ResponseEntity<?> getByUser(){
+        CreditAnalystResponse creditAnalystResponse = creditAnalystService.getByUser();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get credit analyst by user")
+                .statusCode(HttpStatus.OK.value())
+                .data(creditAnalystResponse)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
 }
+

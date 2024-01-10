@@ -1,9 +1,6 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
-import com.enigma.D_Distance_Mobile.constant.EColorNotif;
-import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
-import com.enigma.D_Distance_Mobile.constant.EPayment;
-import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.constant.*;
 import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
@@ -42,6 +39,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final InterestService interestService;
     private final PaymentService paymentService;
     private final NotificationService notificationService;
+    private final ActivityLogService activityLogService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -91,6 +89,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         mailMessage.setSubject("Pengajuan invoice " + invoice.getApproval());
         mailMessage.setText("Pengajuan invoice " + invoice.getId() + " dari " + merchant.getName() + " " + invoice.getApproval());
         emailService.sendEmail(mailMessage);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Permintaan pengajuan invoice")
+                .eTopicActivity(ETopicActivity.INVOICE)
+                .build();
+        activityLogService.create(activityLogRequest);
 
         return mapToResponse(invoice);
     }
@@ -174,6 +179,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         mailMessage.setSubject("Pengajuan invoice " + invoice.getApproval());
         mailMessage.setText("Pengajuan invoice " + invoice.getId() + " ke Danamon " + invoice.getApproval());
         emailService.sendEmail(mailMessage);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Persetujuan permintaan pengajuan invoice")
+                .eTopicActivity(ETopicActivity.INVOICE)
+                .build();
+        activityLogService.create(activityLogRequest);
 
         return mapToResponse(invoice);
     }
