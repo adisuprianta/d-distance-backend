@@ -27,6 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -52,8 +53,8 @@ public class InvoiceServiceImpl implements InvoiceService {
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Otp is invalid");
         }
 
         String fileInvoice = fileService.createFile(request.getInvoice());
@@ -99,7 +100,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
         Integer time = 5;
-        String otp = otpService.createOtp(userCredential,time);
+        String otp = otpService.createOtp(userCredential, time);
         SimpleMailMessage mailMessage = new SimpleMailMessage();
         mailMessage.setFrom(formMail);
         mailMessage.setTo(userCredential.getEmail());
@@ -141,8 +142,8 @@ public class InvoiceServiceImpl implements InvoiceService {
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Otp is invalid");
         }
 
         Invoice invoice = getInvoiceById(request.getId());
@@ -153,9 +154,9 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         //create notif aplication
         EColorNotif eColorNotif = EColorNotif.YELLOW;
-        if(invoice.getApproval() == EInstallemnt.DITERIMA){
+        if (invoice.getApproval() == EInstallemnt.DITERIMA) {
             eColorNotif = EColorNotif.GREEN;
-        } else if (invoice.getApproval() == EInstallemnt.DITOLAK){
+        } else if (invoice.getApproval() == EInstallemnt.DITOLAK) {
             eColorNotif = EColorNotif.RED;
         }
         NotificationRequest notificationRequest = NotificationRequest.builder()
@@ -191,21 +192,21 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     public InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request) {
         Invoice invoice = getInvoiceById(request.getId());
-        Double pembayaran = (double) (invoice.getTotalAmount()/request.getTenor());
+        Double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
         Double sisaHutang = Double.valueOf(invoice.getTotalAmount());
         List<Double> bunga = new ArrayList<>();
         Double totalBunga = 0.0;
         for (int i = 0; i < request.getTenor(); i++) {
-            sisaHutang-=pembayaran;
-            bunga.add(sisaHutang*(invoice.getInterest()/100)/12);
-            totalBunga +=bunga.get(i);
+            sisaHutang -= pembayaran;
+            bunga.add(sisaHutang * (invoice.getInterest() / 100) / 12);
+            totalBunga += bunga.get(i);
         }
-        Double pemabyaranPerBulan =  pembayaran+totalBunga/request.getTenor();
+        Double pemabyaranPerBulan = pembayaran + totalBunga / request.getTenor();
 
 
         InvoiceResponse invoiceResponse = mapToResponse(invoice);
         invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
-        invoiceResponse.setGrandTotal(pemabyaranPerBulan*12);
+        invoiceResponse.setGrandTotal(pemabyaranPerBulan * 12);
         return invoiceResponse;
     }
 
@@ -214,21 +215,21 @@ public class InvoiceServiceImpl implements InvoiceService {
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Otp is invalid");
         }
 
         Invoice invoice = getInvoiceById(request.getId());
-        Double pembayaran = (double) (invoice.getTotalAmount()/request.getTenor());
+        Double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
         Double sisaHutang = Double.valueOf(invoice.getTotalAmount());
         List<Double> bunga = new ArrayList<>();
         Double totalBunga = 0.0;
         for (int i = 0; i < request.getTenor(); i++) {
-            sisaHutang-=pembayaran;
-            bunga.add(sisaHutang*(invoice.getInterest()/100)/12);
-            totalBunga +=bunga.get(i);
+            sisaHutang -= pembayaran;
+            bunga.add(sisaHutang * (invoice.getInterest() / 100) / 12);
+            totalBunga += bunga.get(i);
         }
-        Double pemabyaranPerBulan =  pembayaran+totalBunga/request.getTenor();
+        Double pemabyaranPerBulan = pembayaran + totalBunga / request.getTenor();
         LocalDate jatuhTempo = invoice.getDueDate().plusDays(7);
         sisaHutang = Double.valueOf(invoice.getTotalAmount());
         for (int i = 0; i < request.getTenor(); i++) {
@@ -241,8 +242,8 @@ public class InvoiceServiceImpl implements InvoiceService {
                     .sisaHutang(sisaHutang)
                     .build();
             paymentService.create(payment);
-            sisaHutang-=pembayaran;
-            jatuhTempo=jatuhTempo.plusDays(30);
+            sisaHutang -= pembayaran;
+            jatuhTempo = jatuhTempo.plusDays(30);
         }
         invoice.setRemainingOccurence(request.getTenor());
         invoice.setInstallment(request.getTenor() > 1);
@@ -254,36 +255,36 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceResponse;
     }
 
-    private Invoice getInvoiceById(String id){
+    private Invoice getInvoiceById(String id) {
         return invoiceRepository.findById(id).orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "invoice not found")
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "invoice not found")
         );
     }
 
-    private Long hitungPenolakan(LocalDate waktuPengajuan){
+    private Long hitungPenolakan(LocalDate waktuPengajuan) {
         LocalDate sesudah8Hari = waktuPengajuan.plusDays(8);
 
         return ChronoUnit.DAYS.between(LocalDate.now(), sesudah8Hari);
     }
 
-    private InvoiceResponse mapToResponse(Invoice invoice){
+    private InvoiceResponse mapToResponse(Invoice invoice) {
         String fileInvoice = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/invoice/")
                 .path(invoice.getId())
                 .path("/fileInvoice")
                 .toUriString();
         String approval = "";
-        if (invoice.getApprovalDate()==null){
-            approval=null;
-        }else {
-            approval=invoice.getApprovalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        if (invoice.getApprovalDate() == null) {
+            approval = null;
+        } else {
+            approval = invoice.getApprovalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         }
-        Boolean statusPembayaran = invoice.getPayment().stream().map(payment -> {
-            if (!payment.getStatus()){
-                return false;
-            }
-            return true;
-        }).findFirst().orElse(true);
+        Boolean statusPembayaran = Optional.ofNullable(invoice.getPayment())
+                .map(payments ->
+                        payments.stream().allMatch(Payment::getStatus)
+                )
+                .orElse(false);
+
         Integer jumlahDiBayar = Math.toIntExact(invoice.getPayment().stream().filter(Payment::getStatus).count());
         return InvoiceResponse.builder()
                 .id(invoice.getId())
