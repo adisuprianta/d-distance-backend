@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class ActivityLogResponse {
+    private String id;
     private String idUser;
     private String userName;
     private ERole eRole;

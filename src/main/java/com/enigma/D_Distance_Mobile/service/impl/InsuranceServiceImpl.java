@@ -3,6 +3,8 @@ package com.enigma.D_Distance_Mobile.service.impl;
 import com.enigma.D_Distance_Mobile.constant.EColorNotif;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
+import com.enigma.D_Distance_Mobile.dto.request.ActivityLogRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NotificationRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
@@ -40,6 +42,7 @@ public class InsuranceServiceImpl implements InsuranceService {
     private final MerchantService merchantService;
     private final FileService fileService;
     private final NotificationService notificationService;
+    private final ActivityLogService activityLogService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -85,6 +88,14 @@ public class InsuranceServiceImpl implements InsuranceService {
                 .limitKredit(0L)
                 .build();
         insuranceRepository.saveAndFlush(insurance);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Permintaan pengajuan jaminan")
+                .eTopicActivity(ETopicActivity.INSURANCE)
+                .build();
+        activityLogService.create(activityLogRequest);
+
         return mapToResponse(insurance);
     }
 
@@ -129,6 +140,10 @@ public class InsuranceServiceImpl implements InsuranceService {
 
     @Override
     public InsuranceResponse update(UpdateInsuranceRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+
         Insurance insurance = getInsurance(request.getId());
         insurance.setStatusSurvey(request.getInstallemnt());
         insurance.setRejection(request.getRejection());
@@ -159,6 +174,13 @@ public class InsuranceServiceImpl implements InsuranceService {
         mailMessage.setSubject("Pengajuan jaminan " + insurance.getStatusSurvey());
         mailMessage.setText("Pengajuan jaminan " + insurance.getId() + " ke Danamon " + insurance.getStatusSurvey());
         emailService.sendEmail(mailMessage);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Persetujuan pengajuan jaminan")
+                .eTopicActivity(ETopicActivity.INSURANCE)
+                .build();
+        activityLogService.create(activityLogRequest);
 
         return mapToResponse(insurance);
     }
