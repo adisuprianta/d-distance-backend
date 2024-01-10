@@ -2,9 +2,11 @@ package com.enigma.D_Distance_Mobile.config;
 
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.dto.request.NewCreditAnalystRequest;
 import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.*;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
+import com.enigma.D_Distance_Mobile.service.CreditAnalystService;
 import com.enigma.D_Distance_Mobile.service.InterestService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,9 +29,11 @@ public class SeederConfigurationn implements CommandLineRunner {
     private final InsuranceRepository insuranceRepository;
     private final InterestService interestService;
     private final BCryptUtil bCryptUtil;
+    private final CreditAnalystService creditAnalystService;
 
-      private String merchantEmail = "emailmerchat@email.com";
+      private String merchantEmail = "emailmerchant@email.com";
       private String distributorEmail = "emaildistributor@email.com";
+      private String creditAnalystEmail = "emailcreditanalyst@email.com";
       private String password = "password";
       private String pin = "123456";
 
@@ -39,6 +43,7 @@ public class SeederConfigurationn implements CommandLineRunner {
         Distributor distributor = createDistributor();
         createInvoice(merchant, distributor);
         createInsurance(merchant);
+        createCreditAnalyst();
         log.info("Finish CommandLineRunner");
     }
 
@@ -65,6 +70,19 @@ public class SeederConfigurationn implements CommandLineRunner {
                 .build();
         merchantRepository.saveAndFlush(merchant);
         return merchant;
+    }
+    private void createCreditAnalyst(){
+        Optional<UserCredential> findUserCredential = userCredentialRepository.findByEmail(creditAnalystEmail);
+        if(findUserCredential.isPresent()) return;
+
+        NewCreditAnalystRequest newCreditAnalystRequest = NewCreditAnalystRequest.builder()
+                .email(creditAnalystEmail)
+                .name("User Credit Analyst")
+                .address("alamat merchant no. 66")
+                .phoneNumber("0896516182")
+                .enabled(true)
+                .build();
+        creditAnalystService.create(newCreditAnalystRequest);
     }
     private Distributor createDistributor(){
         Optional<UserCredential> findUserCredential = userCredentialRepository.findByEmail(distributorEmail);
