@@ -285,7 +285,10 @@ public class InvoiceServiceImpl implements InvoiceService {
                 )
                 .orElse(false);
 
-        Integer jumlahDiBayar = Math.toIntExact(invoice.getPayment().stream().filter(Payment::getStatus).count());
+        Integer jumlahDiBayar = Optional.ofNullable(invoice.getPayment())
+                .map(payments ->
+                        Math.toIntExact(payments.stream().filter(Payment::getStatus).count())
+                ).orElse(0);
         return InvoiceResponse.builder()
                 .id(invoice.getId())
                 .judul(invoice.getTitle())
@@ -300,7 +303,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .rejection(invoice.getRejection())
                 .approvalDate(approval)
                 .statusTenor(invoice.getInstallment())
-                .jumlahPayment(invoice.getPayment().size())
+                .jumlahPayment((invoice.getPayment() != null) ? invoice.getPayment().size() : 0)
                 .jumlahDiBayar(jumlahDiBayar)
                 .statusPembayaran(statusPembayaran)
                 .build();
