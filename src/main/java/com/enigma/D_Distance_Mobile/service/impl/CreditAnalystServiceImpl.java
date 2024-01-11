@@ -10,6 +10,7 @@ import com.enigma.D_Distance_Mobile.entity.CreditAnalyst;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.CreditAnalystRepository;
+import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
 import com.enigma.D_Distance_Mobile.service.CreditAnalystService;
 import com.enigma.D_Distance_Mobile.service.UserService;
@@ -35,7 +36,7 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
     private final ValidationUtil validationUtil;
     private final BCryptUtil bCryptUtil;
     private final UserService userService;
-
+    private final UserCredentialRepository userCredentialRepository;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -127,16 +128,11 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
         creditAnalyst.setAddress(request.getAddress());
         creditAnalyst.setName(request.getName());
         creditAnalyst.setPhoneNumber(request.getPhoneNumber());
-
-        UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
-                .enabled(request.getEnabled())
-                .id(creditAnalyst.getUserCredential().getId())
-                .role(request.getRole())
-                .email(request.getEmail())
-                .build();
-        userService.update(updateUserCredentialRequest);
-
         creditAnalystRepository.save(creditAnalyst);
+
+        userCredential.setEmail(request.getEmail());
+        userCredentialRepository.save(userCredential);
+
         return mapToResponse(creditAnalyst);
     }
 

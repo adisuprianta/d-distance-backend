@@ -109,7 +109,7 @@ public class AdminServiceImpl implements AdminService {
         admin.setAddress(request.getAddress());
         admin.setName(request.getName());
         admin.setPhoneNumber(request.getPhoneNumber());
-        adminRepository.saveAndFlush(admin);
+        adminRepository.save(admin);
 
         userCredential.setEmail(request.getEmail());
         userCredentialRepository.save(userCredential);

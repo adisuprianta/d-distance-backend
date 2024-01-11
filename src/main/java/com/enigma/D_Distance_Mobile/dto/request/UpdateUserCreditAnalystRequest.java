@@ -15,6 +15,6 @@ public class UpdateUserCreditAnalystRequest {
     private String name;
     private String address;
     private String phoneNumber;
-    private ERole role;
-    private Boolean enabled;
+//    private ERole role;
+//    private Boolean enabled;
 }
