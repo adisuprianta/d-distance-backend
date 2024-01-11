@@ -2,11 +2,13 @@ package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.*;
 import com.enigma.D_Distance_Mobile.dto.request.*;
+import com.enigma.D_Distance_Mobile.dto.response.CreditHistoryResponse;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.InvoiceRepository;
 import com.enigma.D_Distance_Mobile.service.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -29,6 +31,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InvoiceServiceImpl implements InvoiceService {
     private final OtpService otpService;
     private final EmailService emailService;
@@ -265,6 +268,41 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
 
         return invoiceResponse;
+    }
+
+    @Override
+    public List<CreditHistoryResponse> getCreditHistory() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+        Distributor distributor = distributorService.findByUser(userCredential);
+        List<Invoice> invoices = distributor.getInvoice();
+
+        List<CreditHistoryResponse> creditHistoryResponseList = new ArrayList<>();
+        if(!invoices.isEmpty()){
+            for (Invoice invoice : invoices){
+                double totalPembayaran = 0;
+                LocalDate tanggalBayar = LocalDate.now();
+                if(!invoice.getPayment().isEmpty()){
+                    for(Payment payment:invoice.getPayment()){
+                        if(payment.getStatus() == true){
+                            tanggalBayar = payment.getTanggalBayar();
+                            totalPembayaran += payment.getAmount();
+                        }
+                    }
+                }
+
+                creditHistoryResponseList.add(
+                        CreditHistoryResponse.builder()
+                                .idInvoice(invoice.getId())
+                                .tanggalTerakhirBayar(tanggalBayar.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                                .totalPembayaran(totalPembayaran)
+                                .build()
+                );
+            }
+        }
+
+        return creditHistoryResponseList;
     }
 
     private Invoice getInvoiceById(String id) {

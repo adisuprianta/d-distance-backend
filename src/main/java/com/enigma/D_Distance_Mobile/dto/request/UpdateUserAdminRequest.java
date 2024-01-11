@@ -15,4 +15,6 @@ public class UpdateUserAdminRequest {
     private String name;
     private String address;
     private String phoneNumber;
+    private ERole role;
+    private Boolean enabled;
 }
