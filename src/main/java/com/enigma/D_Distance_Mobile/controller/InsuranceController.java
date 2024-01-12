@@ -85,6 +85,45 @@ public class InsuranceController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+    @GetMapping("/{id}/ktp/mobile")
+    @PreAuthorize("hasAnyRole('MERCHANT','ADMIN','CREDIT_ANALYST')")
+    public ResponseEntity<?> getKtpMobile(@PathVariable String id){
+        String file = insuranceService.getKtpMobile(id);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get base 64 ktp by id insurance")
+                .statusCode(HttpStatus.OK.value())
+                .data(file)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+    @GetMapping("/{id}/siu/mobile")
+    @PreAuthorize("hasAnyRole('MERCHANT','ADMIN','CREDIT_ANALYST')")
+    public ResponseEntity<?> getSiuMobile(@PathVariable String id){
+        String file = insuranceService.getSiuMobile(id);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get base 64 siu by id insurance")
+                .statusCode(HttpStatus.OK.value())
+                .data(file)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+    @GetMapping("/{id}/agunan/mobile")
+    @PreAuthorize("hasAnyRole('MERCHANT','ADMIN','CREDIT_ANALYST')")
+    public ResponseEntity<?> getAgunanMobile(@PathVariable String id){
+        String file = insuranceService.getAgunanMobile(id);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get base 64 agunan by id insurance")
+                .statusCode(HttpStatus.OK.value())
+                .data(file)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
 
     @GetMapping("/{id}/ktp")
     @PreAuthorize("hasAnyRole('MERCHANT','ADMIN','CREDIT_ANALYST')")

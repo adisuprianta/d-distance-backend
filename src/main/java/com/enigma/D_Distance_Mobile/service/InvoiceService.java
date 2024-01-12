@@ -15,6 +15,8 @@ public interface InvoiceService {
     InvoiceResponse create(NewInvoiceRequest request);
     void sendOtp();
     Resource getInvoice(String id);
+    String getInvoiceMobile(String id);
+
     List<InvoiceResponse> getAll();
     List<InvoiceResponse> getAllByMerchant(String id);
     List<InvoiceResponse> getAllByDistributor(String id);

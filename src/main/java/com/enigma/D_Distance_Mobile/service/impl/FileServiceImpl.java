@@ -4,6 +4,7 @@ import com.enigma.D_Distance_Mobile.service.FileService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -20,6 +21,7 @@ import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Base64;
 
 @Service
 @Slf4j
@@ -61,16 +63,31 @@ public class FileServiceImpl implements FileService {
     @Override
     public Resource urlImage(String path) {
         try{
-            Path filepath =Paths.get(path);
-            log.info(filepath.toString());
-            if (!Files.exists(filepath))
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "image not found");
-            log.info("End findByPath");
+            Path filepath = getPath(path);
 
             return new UrlResource(filepath.toUri());
         }catch (MalformedURLException e) {
             log.error("Error findByPath: {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
+        }
+    }
+
+    public Path getPath(String path) {
+        Path filepath =Paths.get(path);
+        log.info(filepath.toString());
+        if (!Files.exists(filepath))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "image not found");
+        log.info("End findByPath");
+        return filepath;
+    }
+
+    @Override
+    public String fileContent(String path) {
+        try {
+            byte[] fileContent = FileUtils.readFileToByteArray(new File(path));
+            return Base64.getEncoder().encodeToString(fileContent);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 

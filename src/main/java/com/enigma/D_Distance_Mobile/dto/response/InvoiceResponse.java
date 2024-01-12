@@ -16,6 +16,7 @@ public class InvoiceResponse {
     private String id;
     private String judul;
     private String fileInvoice;
+    private String fileInvoiceMobile;
     private String status;
     private String namaToko;
     private String namaDistributor;
