@@ -5,15 +5,17 @@ import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
 import com.enigma.D_Distance_Mobile.dto.request.ActivityLogRequest;
 import com.enigma.D_Distance_Mobile.dto.response.ActivityLogResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
-import com.enigma.D_Distance_Mobile.repository.ActivityLogRepository;
+import com.enigma.D_Distance_Mobile.repository.*;
 import com.enigma.D_Distance_Mobile.service.ActivityLogService;
 import com.enigma.D_Distance_Mobile.service.AdminService;
 import com.enigma.D_Distance_Mobile.service.DistributorService;
 import com.enigma.D_Distance_Mobile.service.MerchantService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -23,9 +25,10 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ActivityLogServiceImpl implements ActivityLogService {
-    private final MerchantService merchantService;
-    private final DistributorService distributorService;
-    private final AdminService adminService;
+    private final MerchantRepository merchantRepository;
+    private final DistributorRepository distributorRepository;
+    private final AdminRepository adminRepository;
+    private final CreditAnalystRepository creditAnalystRepository;
     private final ActivityLogRepository activityLogRepository;
 
     @Override
@@ -65,17 +68,25 @@ public class ActivityLogServiceImpl implements ActivityLogService {
         String username = "";
 
         if(activityLog.getUserCredential().getRole() == ERole.ROLE_ADMIN){
-            Admin adminResponse = adminService.findByUser(activityLog.getUserCredential());
+            Admin adminResponse = adminRepository.findAdminByUserCredential(activityLog.getUserCredential()).orElseThrow(
+                    () -> new ResponseStatusException(HttpStatus.NOT_FOUND,"admin not found")
+            );
             username = adminResponse.getName();
         } else if(activityLog.getUserCredential().getRole() == ERole.ROLE_DISTRIBUTOR){
-            Distributor distributorResponse = distributorService.findByUser(activityLog.getUserCredential());
+            Distributor distributorResponse = distributorRepository.findByUserCredential(activityLog.getUserCredential()).orElseThrow(
+                    () -> new ResponseStatusException(HttpStatus.NOT_FOUND,"distributor not found")
+            );;
             username = distributorResponse.getName();
         } else if (activityLog.getUserCredential().getRole() == ERole.ROLE_MERCHANT) {
-            Merchant merchant = merchantService.findByUser(activityLog.getUserCredential());
+            Merchant merchant = merchantRepository.findMerchantByUserCredential(activityLog.getUserCredential()).orElseThrow(
+                    () -> new ResponseStatusException(HttpStatus.NOT_FOUND,"merchant not found")
+            );
             username = merchant.getName();
         } else if (activityLog.getUserCredential().getRole() == ERole.ROLE_CREDIT_ANALYST) {
-            Merchant merchant = merchantService.findByUser(activityLog.getUserCredential());
-            username = merchant.getName();
+            CreditAnalyst creditAnalyst = creditAnalystRepository.findByUserCredential(activityLog.getUserCredential()).orElseThrow(
+                    () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "credit analyst not found")
+            );
+            username = creditAnalyst.getName();
         }
         
         return ActivityLogResponse.builder()
