@@ -88,6 +88,20 @@ public class InvoiceController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, headerValues)
                 .body(resource);
     }
+    @GetMapping("/{id}/fileInvoice/mobile")
+    @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR','ADMIN','CREDIT_ANALYST')")
+    public ResponseEntity<?> getSiuMobile(@PathVariable String id){
+        String file = invoiceService.getInvoiceMobile(id);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get base 64 invoice by id")
+                .statusCode(HttpStatus.OK.value())
+                .data(file)
+                .build();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(@PathVariable String id){

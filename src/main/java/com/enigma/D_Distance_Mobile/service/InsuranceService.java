@@ -14,6 +14,9 @@ public interface InsuranceService {
     Resource getKtp(String id);
     Resource getSiu(String id);
     Resource getAgunan(String id);
+    String getKtpMobile(String id);
+    String getSiuMobile(String id);
+    String getAgunanMobile(String id);
     List<InsuranceResponse> getAll();
     InsuranceResponse findById(String id);
     InsuranceResponse update(UpdateInsuranceRequest request);

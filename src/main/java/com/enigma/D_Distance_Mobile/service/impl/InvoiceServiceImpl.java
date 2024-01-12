@@ -117,6 +117,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
+    public String getInvoiceMobile(String id) {
+        Invoice invoice = getInvoiceById(id);
+        return fileService.fileContent(invoice.getPhysicalInvoice());
+    }
+
+    @Override
     public List<InvoiceResponse> getAll() {
         List<Invoice> invoices = invoiceRepository.findAll();
         return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
@@ -273,6 +279,11 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .path(invoice.getId())
                 .path("/fileInvoice")
                 .toUriString();
+        String fileInvoiceMobile = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/invoice/")
+                .path(invoice.getId())
+                .path("/fileInvoice/mobile")
+                .toUriString();
         String approval = "";
         if (invoice.getApprovalDate() == null) {
             approval = null;
@@ -293,6 +304,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .id(invoice.getId())
                 .judul(invoice.getTitle())
                 .fileInvoice(fileInvoice)
+                .fileInvoiceMobile(fileInvoiceMobile)
                 .status(invoice.getApproval().name())
                 .namaToko(invoice.getMerchant().getName())
                 .namaDistributor(invoice.getDistributor().getName())

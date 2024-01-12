@@ -17,6 +17,9 @@ public class InsuranceResponse {
     private String urlKtp;
     private String urlSiu;
     private String urlAgunan;
+    private String urlKtpMobile;
+    private String urlSiuMobile;
+    private String urlAgunanMobile;
     private String rejection;
     private Long limit;
 }

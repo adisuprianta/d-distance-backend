@@ -107,6 +107,24 @@ public class InsuranceServiceImpl implements InsuranceService {
         return fileService.urlImage(insurance.getAgunan());
     }
 
+    @Override
+    public String getKtpMobile(String id) {
+        Insurance insurance = getInsurance(id);
+        return fileService.fileContent(insurance.getKtp());
+    }
+
+    @Override
+    public String getSiuMobile(String id) {
+        Insurance insurance = getInsurance(id);
+        return fileService.fileContent(insurance.getSiu());
+    }
+
+    @Override
+    public String getAgunanMobile(String id) {
+        Insurance insurance = getInsurance(id);
+        return fileService.fileContent(insurance.getAgunan());
+    }
+
     @Transactional(readOnly = true)
     @Override
     public List<InsuranceResponse> getAll() {
@@ -183,7 +201,22 @@ public class InsuranceServiceImpl implements InsuranceService {
         String siu = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/insurance/")
                 .path(insurance.getId())
-                .path("/siu")
+                .path("/siu/mobile")
+                .toUriString();
+        String ktpMobile = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/insurance/")
+                .path(insurance.getId())
+                .path("/ktp")
+                .toUriString();
+        String agunanMobile = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/insurance/")
+                .path(insurance.getId())
+                .path("/agunan/mobile")
+                .toUriString();
+        String siuMobile = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/insurance/")
+                .path(insurance.getId())
+                .path("/siu/mobile")
                 .toUriString();
         LocalDate date= insurance.getWaktuPengajuan().toLocalDate();
         return InsuranceResponse.builder()
@@ -191,6 +224,9 @@ public class InsuranceServiceImpl implements InsuranceService {
                 .urlAgunan(agunan)
                 .urlSiu(siu)
                 .urlKtp(ktp)
+                .urlAgunanMobile(agunanMobile)
+                .urlKtpMobile(ktpMobile)
+                .urlSiuMobile(siuMobile)
                 .date(date.toString())
                 .status(insurance.getStatusSurvey().name())
                 .nameStore(insurance.getMerchant().getName())

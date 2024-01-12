@@ -9,4 +9,5 @@ import java.nio.file.Path;
 public interface FileService {
     String createFile(MultipartFile request);
     Resource urlImage(String path);
+    String fileContent(String path);
 }
