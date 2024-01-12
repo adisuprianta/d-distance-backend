@@ -1,5 +1,7 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
+import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
+import com.enigma.D_Distance_Mobile.dto.request.ActivityLogRequest;
 import com.enigma.D_Distance_Mobile.dto.request.PaymentPinRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdatePaymentRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
@@ -39,6 +41,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final EmailService emailService;
     private final OtpService otpService;
 //    private final InvoiceService invoiceService;
+    private final ActivityLogService activityLogService;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -57,6 +60,14 @@ public class PaymentServiceImpl implements PaymentService {
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
         paymentRepository.save(payment);
         merchantService.updateBalance(userCredential, payment.getAmount());
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Payment")
+                .eTopicActivity(ETopicActivity.PAYMENT)
+                .build();
+        activityLogService.create(activityLogRequest);
+
         return mapToResponse(payment);
     }
 

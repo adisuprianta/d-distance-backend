@@ -3,6 +3,7 @@ package com.enigma.D_Distance_Mobile.service.impl;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.EPayment;
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
 import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
@@ -12,10 +13,7 @@ import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.DistributorRepository;
 import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
-import com.enigma.D_Distance_Mobile.service.DistributorService;
-import com.enigma.D_Distance_Mobile.service.EmailService;
-import com.enigma.D_Distance_Mobile.service.OtpService;
-import com.enigma.D_Distance_Mobile.service.UserService;
+import com.enigma.D_Distance_Mobile.service.*;
 import com.enigma.D_Distance_Mobile.util.ValidationUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +44,7 @@ public class DistributorServiceImpl implements DistributorService {
     private final PasswordEncoder passwordEncoder;
     private final UserCredentialRepository userCredentialRepository;
     private final EmailService emailService;
+    private final ActivityLogService activityLogService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -131,6 +130,13 @@ public class DistributorServiceImpl implements DistributorService {
                     .role(ERole.ROLE_DISTRIBUTOR)
                     .build();
             userService.update(updateUserCredentialRequest);
+
+            ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                    .userCredential(userCredential)
+                    .title("Update profile")
+                    .eTopicActivity(ETopicActivity.DISTRIBUTOR)
+                    .build();
+            activityLogService.create(activityLogRequest);
 
             return mapToResponse(distributor);
         }catch (DataIntegrityViolationException e) {
@@ -228,6 +234,13 @@ public class DistributorServiceImpl implements DistributorService {
 
         userCredential.setPassword(bCryptUtil.hashPassword(request.getNewPassword()));
         userCredentialRepository.save(userCredential);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Change password")
+                .eTopicActivity(ETopicActivity.DISTRIBUTOR)
+                .build();
+        activityLogService.create(activityLogRequest);
     }
 
     private DistributorResponse mapToResponse(Distributor distributor) {

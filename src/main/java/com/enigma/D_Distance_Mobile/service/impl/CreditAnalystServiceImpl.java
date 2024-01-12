@@ -1,10 +1,8 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
-import com.enigma.D_Distance_Mobile.dto.request.NewCreditAnalystRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateCreditAnalystRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCredentialRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateUserCreditAnalystRequest;
+import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CreditAnalystResponse;
 import com.enigma.D_Distance_Mobile.entity.CreditAnalyst;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
@@ -12,6 +10,7 @@ import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.CreditAnalystRepository;
 import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
+import com.enigma.D_Distance_Mobile.service.ActivityLogService;
 import com.enigma.D_Distance_Mobile.service.CreditAnalystService;
 import com.enigma.D_Distance_Mobile.service.UserService;
 import com.enigma.D_Distance_Mobile.util.ValidationUtil;
@@ -37,6 +36,7 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
     private final BCryptUtil bCryptUtil;
     private final UserService userService;
     private final UserCredentialRepository userCredentialRepository;
+    private final ActivityLogService activityLogService;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -132,6 +132,13 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
 
         userCredential.setEmail(request.getEmail());
         userCredentialRepository.save(userCredential);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Update profile")
+                .eTopicActivity(ETopicActivity.CREDIT_ANALYST)
+                .build();
+        activityLogService.create(activityLogRequest);
 
         return mapToResponse(creditAnalyst);
     }

@@ -267,6 +267,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoiceResponse.setTanggalJatuhTempoPayment(invoice.getDueDate().plusDays(7).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
 
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Set Tenor")
+                .eTopicActivity(ETopicActivity.INVOICE)
+                .build();
+        activityLogService.create(activityLogRequest);
+
         return invoiceResponse;
     }
 
