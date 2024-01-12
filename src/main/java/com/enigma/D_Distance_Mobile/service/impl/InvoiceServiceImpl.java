@@ -1,15 +1,14 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
-import com.enigma.D_Distance_Mobile.constant.EColorNotif;
-import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
-import com.enigma.D_Distance_Mobile.constant.EPayment;
-import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.constant.*;
 import com.enigma.D_Distance_Mobile.dto.request.*;
+import com.enigma.D_Distance_Mobile.dto.response.CreditHistoryResponse;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.InvoiceRepository;
 import com.enigma.D_Distance_Mobile.service.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -32,6 +31,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InvoiceServiceImpl implements InvoiceService {
     private final OtpService otpService;
     private final EmailService emailService;
@@ -42,6 +42,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final InterestService interestService;
     private final PaymentService paymentService;
     private final NotificationService notificationService;
+    private final ActivityLogService activityLogService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -91,6 +92,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         mailMessage.setSubject("Pengajuan invoice " + invoice.getApproval());
         mailMessage.setText("Pengajuan invoice " + invoice.getId() + " dari " + merchant.getName() + " " + invoice.getApproval());
         emailService.sendEmail(mailMessage);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Permintaan pengajuan invoice")
+                .eTopicActivity(ETopicActivity.INVOICE)
+                .build();
+        activityLogService.create(activityLogRequest);
 
         return mapToResponse(invoice);
     }
@@ -181,6 +189,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         mailMessage.setText("Pengajuan invoice " + invoice.getId() + " ke Danamon " + invoice.getApproval());
         emailService.sendEmail(mailMessage);
 
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Persetujuan permintaan pengajuan invoice")
+                .eTopicActivity(ETopicActivity.INVOICE)
+                .build();
+        activityLogService.create(activityLogRequest);
+
         return mapToResponse(invoice);
     }
 
@@ -258,7 +273,49 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoiceResponse.setTanggalJatuhTempoPayment(invoice.getDueDate().plusDays(7).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
 
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Set Tenor")
+                .eTopicActivity(ETopicActivity.INVOICE)
+                .build();
+        activityLogService.create(activityLogRequest);
+
         return invoiceResponse;
+    }
+
+    @Override
+    public List<CreditHistoryResponse> getCreditHistory() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+        Distributor distributor = distributorService.findByUser(userCredential);
+        List<Invoice> invoices = distributor.getInvoice();
+
+        List<CreditHistoryResponse> creditHistoryResponseList = new ArrayList<>();
+        if(!invoices.isEmpty()){
+            for (Invoice invoice : invoices){
+                double totalPembayaran = 0;
+                LocalDate tanggalBayar = LocalDate.now();
+                if(!invoice.getPayment().isEmpty()){
+                    for(Payment payment:invoice.getPayment()){
+                        if(payment.getStatus() == true){
+                            tanggalBayar = payment.getTanggalBayar();
+                            totalPembayaran += payment.getAmount();
+                        }
+                    }
+                }
+
+                creditHistoryResponseList.add(
+                        CreditHistoryResponse.builder()
+                                .idInvoice(invoice.getId())
+                                .tanggalTerakhirBayar(tanggalBayar.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                                .totalPembayaran(totalPembayaran)
+                                .build()
+                );
+            }
+        }
+
+        return creditHistoryResponseList;
     }
 
     private Invoice getInvoiceById(String id) {

@@ -1,6 +1,7 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
+import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
 import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.AdminResponse;
 import com.enigma.D_Distance_Mobile.entity.Admin;
@@ -9,6 +10,7 @@ import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.AdminRepository;
 import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
+import com.enigma.D_Distance_Mobile.service.ActivityLogService;
 import com.enigma.D_Distance_Mobile.service.AdminService;
 import com.enigma.D_Distance_Mobile.service.UserService;
 import com.enigma.D_Distance_Mobile.util.ValidationUtil;
@@ -36,6 +38,7 @@ public class AdminServiceImpl implements AdminService {
     private final UserCredentialRepository userCredentialRepository;
     private final PasswordEncoder passwordEncoder;
     private final BCryptUtil bCryptUtil;
+    private final ActivityLogService activityLogService;
 
     @Override
     public void createNew(Admin admin) {
@@ -109,10 +112,17 @@ public class AdminServiceImpl implements AdminService {
         admin.setAddress(request.getAddress());
         admin.setName(request.getName());
         admin.setPhoneNumber(request.getPhoneNumber());
-        adminRepository.saveAndFlush(admin);
+        adminRepository.save(admin);
 
         userCredential.setEmail(request.getEmail());
         userCredentialRepository.save(userCredential);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Update profile")
+                .eTopicActivity(ETopicActivity.ADMIN)
+                .build();
+        activityLogService.create(activityLogRequest);
 
         return mapToResponse(admin);
     }
@@ -163,6 +173,20 @@ public class AdminServiceImpl implements AdminService {
 
         userCredential.setPassword(bCryptUtil.hashPassword(request.getNewPassword()));
         userCredentialRepository.save(userCredential);
+
+        ETopicActivity eTopicActivity = ETopicActivity.NONE;
+        if(userCredential.getRole() == ERole.ROLE_ADMIN){
+            eTopicActivity = ETopicActivity.ADMIN;
+        } else if (userCredential.getRole() == ERole.ROLE_CREDIT_ANALYST) {
+            eTopicActivity = ETopicActivity.CREDIT_ANALYST;
+        }
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Change password")
+                .eTopicActivity(eTopicActivity)
+                .build();
+        activityLogService.create(activityLogRequest);
     }
 
 

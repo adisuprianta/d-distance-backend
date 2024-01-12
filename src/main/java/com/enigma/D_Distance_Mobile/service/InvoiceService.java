@@ -4,6 +4,7 @@ import com.enigma.D_Distance_Mobile.dto.request.CekTagihanBulananRequest;
 import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateTenorRequest;
+import com.enigma.D_Distance_Mobile.dto.response.CreditHistoryResponse;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.entity.Invoice;
 import org.springframework.core.io.Resource;
@@ -24,5 +25,6 @@ public interface InvoiceService {
     Invoice findById(String id);
     InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request);
     InvoiceResponse updateTenor(UpdateTenorRequest request);
+    List<CreditHistoryResponse> getCreditHistory();
 
 }

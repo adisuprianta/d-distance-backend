@@ -3,10 +3,8 @@ package com.enigma.D_Distance_Mobile.service.impl;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.EPayment;
 import com.enigma.D_Distance_Mobile.constant.ERole;
-import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
-import com.enigma.D_Distance_Mobile.dto.request.ChangePinMerchantRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateMerchantRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateUserMerchantRequest;
+import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
@@ -14,6 +12,7 @@ import com.enigma.D_Distance_Mobile.entity.Merchant;
 import com.enigma.D_Distance_Mobile.repository.MerchantRepository;
 import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
+import com.enigma.D_Distance_Mobile.service.ActivityLogService;
 import com.enigma.D_Distance_Mobile.service.EmailService;
 import com.enigma.D_Distance_Mobile.service.MerchantService;
 import com.enigma.D_Distance_Mobile.service.OtpService;
@@ -46,6 +45,7 @@ public class MerchanServiceImpl implements MerchantService {
     private final EmailService emailService;
     private final BCryptUtil bCryptUtil;
     private final PasswordEncoder passwordEncoder;
+    private final ActivityLogService activityLogService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -123,6 +123,13 @@ public class MerchanServiceImpl implements MerchantService {
             userCredential.setEmail(request.getEmail());
             userCredentialRepository.saveAndFlush(userCredential);
 
+            ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                    .userCredential(userCredential)
+                    .title("Update profile")
+                    .eTopicActivity(ETopicActivity.MERCHANT)
+                    .build();
+            activityLogService.create(activityLogRequest);
+
             return mapToResponse(merchant);
         }catch (DataIntegrityViolationException e) {
             log.error("Error update: {}", e.getMessage());
@@ -149,6 +156,13 @@ public class MerchanServiceImpl implements MerchantService {
 
         userCredential.setPassword(bCryptUtil.hashPassword(request.getNewPassword()));
         userCredentialRepository.save(userCredential);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Change password")
+                .eTopicActivity(ETopicActivity.MERCHANT)
+                .build();
+        activityLogService.create(activityLogRequest);
     }
 
     @Override
@@ -170,6 +184,13 @@ public class MerchanServiceImpl implements MerchantService {
 
         userCredential.setPin(bCryptUtil.hashPassword(request.getNewPin()));
         userCredentialRepository.save(userCredential);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Change pin")
+                .eTopicActivity(ETopicActivity.MERCHANT)
+                .build();
+        activityLogService.create(activityLogRequest);
     }
 
     @Override

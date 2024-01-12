@@ -5,6 +5,7 @@ import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateTenorRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
+import com.enigma.D_Distance_Mobile.dto.response.CreditHistoryResponse;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.service.InvoiceService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -104,6 +105,7 @@ public class InvoiceController {
 
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR','ADMIN','CREDIT_ANALYST')")
     public ResponseEntity<?> getById(@PathVariable String id){
         InvoiceResponse invoiceResponse = invoiceService.getById(id);
         CommonResponse<?> response = CommonResponse.builder()
@@ -142,6 +144,7 @@ public class InvoiceController {
                 .body(response);
     }
     @PostMapping("/cekTagihan")
+    @PreAuthorize("hasRole('MERCHANT')")
     public ResponseEntity<?> getTenor(@RequestBody CekTagihanBulananRequest request){
         InvoiceResponse invoiceResponses = invoiceService.cekTagihanBulanan(request);
         CommonResponse<?> response = CommonResponse.builder()
@@ -153,6 +156,7 @@ public class InvoiceController {
                 .body(response);
     }
     @PostMapping("/tenor")
+    @PreAuthorize("hasRole('MERCHANT')")
     public ResponseEntity<?> setTenor(@RequestBody UpdateTenorRequest request){
         InvoiceResponse invoiceResponses = invoiceService.updateTenor(request);
         CommonResponse<?> response = CommonResponse.builder()
@@ -164,6 +168,7 @@ public class InvoiceController {
                 .body(response);
     }
     @GetMapping("/{id}/distributor")
+    @PreAuthorize("hasRole('MERCHANT')")
     public ResponseEntity<?> getAllByDistributor(@PathVariable String id){
         List<InvoiceResponse> invoiceResponses = invoiceService.getAllByDistributor(id);
         CommonResponse<?> response = CommonResponse.builder()
@@ -174,7 +179,20 @@ public class InvoiceController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
+    @GetMapping("/getCreditHistory")
+    @PreAuthorize("hasRole('DISTRIBUTOR')")
+    public ResponseEntity<?> getCreditHistory(){
+        List<CreditHistoryResponse> creditHistory = invoiceService.getCreditHistory();
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully get all credit history by distributor")
+                .statusCode(HttpStatus.OK.value())
+                .data(creditHistory)
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
     @GetMapping("/{id}/merchant")
+    @PreAuthorize("hasRole('DISTRIBUTOR')")
     public ResponseEntity<?> getAllByMerchant(@PathVariable String id){
         List<InvoiceResponse> invoiceResponses = invoiceService.getAllByMerchant(id);
         CommonResponse<?> response = CommonResponse.builder()
