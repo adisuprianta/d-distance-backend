@@ -3,6 +3,7 @@ package com.enigma.D_Distance_Mobile.controller;
 import com.enigma.D_Distance_Mobile.dto.request.AuthRequest;
 import com.enigma.D_Distance_Mobile.dto.request.EmailRequest;
 import com.enigma.D_Distance_Mobile.dto.request.LoginRequest;
+import com.enigma.D_Distance_Mobile.dto.request.ResetPinPasswordRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.LoginResponse;
 import com.enigma.D_Distance_Mobile.dto.response.RegisterResponse;
@@ -61,6 +62,27 @@ public class AuthController {
         authService.resetPasswordWeb(emailRequest);
         CommonResponse<?> response = CommonResponse.builder()
                 .message("Password reset email sent successfully.")
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+
+    @PutMapping("/reset-password-mobile")
+    public ResponseEntity<?> resetPasswordMobile(@RequestBody ResetPinPasswordRequest request) {
+        authService.resetPasswordMobile(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully reset password request")
+                .statusCode(HttpStatus.OK.value())
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+    @PutMapping("/reset-pin-mobile")
+    public ResponseEntity<?> resetPinMobile(@RequestBody ResetPinPasswordRequest request) {
+        authService.resetPinMobile(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully reset pin request")
+                .statusCode(HttpStatus.OK.value())
                 .build();
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);

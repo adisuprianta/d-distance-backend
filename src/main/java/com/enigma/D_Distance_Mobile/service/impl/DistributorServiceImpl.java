@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -241,6 +242,34 @@ public class DistributorServiceImpl implements DistributorService {
                 .eTopicActivity(ETopicActivity.DISTRIBUTOR)
                 .build();
         activityLogService.create(activityLogRequest);
+    }
+
+    public static String generateRandom(int length, String tipe) {
+        // Karakter yang akan digunakan dalam password
+        String characters = "";
+        if(tipe.equals("PASSWORD")){
+            characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
+        } else if (tipe.equals("PIN")) {
+            characters = "0123456789";
+        }
+
+        // Buat objek SecureRandom untuk menghasilkan angka acak yang lebih aman
+        SecureRandom random = new SecureRandom();
+
+        // StringBuilder untuk menyusun karakter-karakter acak
+        StringBuilder password = new StringBuilder(length);
+
+        // Loop untuk menghasilkan password dengan panjang yang diinginkan
+        for (int i = 0; i < length; i++) {
+            // Ambil karakter acak dari string characters
+            int index = random.nextInt(characters.length());
+            char randomChar = characters.charAt(index);
+
+            // Tambahkan karakter acak ke StringBuilder
+            password.append(randomChar);
+        }
+
+        return password.toString();
     }
 
     private DistributorResponse mapToResponse(Distributor distributor) {
