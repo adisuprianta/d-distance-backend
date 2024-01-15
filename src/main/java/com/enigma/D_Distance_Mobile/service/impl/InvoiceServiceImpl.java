@@ -21,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -47,6 +48,8 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Value("${spring.mail.username}")
     private String formMail;
+    private DecimalFormat df = new DecimalFormat("#.##");
+    private DecimalFormatSymbols symbols = new DecimalFormatSymbols();
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -213,7 +216,8 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request) {
-        DecimalFormat df = new DecimalFormat("#.##");
+        symbols.setDecimalSeparator('.');
+        df.setDecimalFormatSymbols(symbols);
         Invoice invoice = getInvoiceById(request.getId());
         double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
 //        log.info("pe"+pembayaran);
@@ -242,13 +246,14 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public InvoiceResponse updateTenor(UpdateTenorRequest request) {
-//        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-//        if (!confirmationToken.getUser().getId().equals(userCredential.getId())) {
-//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Otp is invalid");
-//        }
-
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Otp is invalid");
+        }
+        symbols.setDecimalSeparator('.');
+        df.setDecimalFormatSymbols(symbols);
         DecimalFormat df = new DecimalFormat("#.##");
         Invoice invoice = getInvoiceById(request.getId());
         double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
