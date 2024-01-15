@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -256,9 +257,20 @@ public class DistributorServiceImpl implements DistributorService {
                     if (EInstallemnt.DITOLAK.equals(invoice.getApproval())) {
                         return EPayment.GAGAL;
                     }
-                    Boolean isTrue = invoice.getPayment().stream().anyMatch(
-                            payment -> payment.getTanggalBayar().compareTo(payment.getJatuhTempo()) > 0
-                    );
+                        Boolean isTrue = invoice.getPayment().stream().anyMatch(
+                                payment -> {
+                                    LocalDate tanggalBayar = payment.getTanggalBayar();
+                                    LocalDate jatuhTempo = payment.getJatuhTempo();
+
+                                    // Cek apakah salah satu tanggal null
+                                    if (tanggalBayar == null || jatuhTempo == null) {
+                                        return false; // Atau sesuaikan dengan logika Anda
+                                    }
+
+                                    // Lakukan perbandingan hanya jika keduanya tidak null
+                                    return tanggalBayar.compareTo(jatuhTempo) > 0;
+                                }
+                        );
                     if (isTrue) {
                         return EPayment.TIDAK_LANCAR;
                     }
