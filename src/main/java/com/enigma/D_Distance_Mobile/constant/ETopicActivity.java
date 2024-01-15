@@ -8,5 +8,6 @@ public enum ETopicActivity {
     CREDIT_ANALYST,
     ADMIN,
     PAYMENT,
+    AUTH,
     NONE,
 }

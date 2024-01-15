@@ -1,9 +1,8 @@
 package com.enigma.D_Distance_Mobile.service.impl;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
-import com.enigma.D_Distance_Mobile.dto.request.AuthRequest;
-import com.enigma.D_Distance_Mobile.dto.request.EmailRequest;
-import com.enigma.D_Distance_Mobile.dto.request.LoginRequest;
+import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.LoginResponse;
 import com.enigma.D_Distance_Mobile.dto.response.RegisterResponse;
 import com.enigma.D_Distance_Mobile.entity.Admin;
@@ -47,6 +46,7 @@ public class AuthServiceImpl implements AuthService {
     private final OtpService otpService;
     private final EmailService emailService;
     private final AdminService adminService;
+    private final ActivityLogService activityLogService;
 
     private String adminEmail = "admin@gmail.com";
     private String password = "password";
@@ -166,9 +166,14 @@ public class AuthServiceImpl implements AuthService {
                 .build();
     }
 
-    public static String generateRandomPassword(int length) {
+    public static String generateRandom(int length, String tipe) {
         // Karakter yang akan digunakan dalam password
-        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
+        String characters = "";
+        if(tipe.equals("PASSWORD")){
+            characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
+        }else if (tipe.equals("PIN")){
+            characters = "0123456789";
+        }
 
         // Buat objek SecureRandom untuk menghasilkan angka acak yang lebih aman
         SecureRandom random = new SecureRandom();
@@ -194,8 +199,7 @@ public class AuthServiceImpl implements AuthService {
         UserCredential userCredential = userCredentialRepository.findByEmail(emailRequest.getEmail())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email not found"));
 
-        int length = 8;
-        String password = generateRandomPassword(length);
+        String password = generateRandom(8, "PASSWORD");
 
         userCredential.setPassword(bCryptUtil.hashPassword(password));
         userCredentialRepository.save(userCredential);
@@ -207,6 +211,68 @@ public class AuthServiceImpl implements AuthService {
         mailMessage.setText("Welcome to DDistance! You have requested a password reset \n" +
                 "Here is your default password: "+password);
         emailService.sendEmail(mailMessage);
+    }
+
+    @Override
+    public void resetPasswordMobile(ResetPinPasswordRequest request) {
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+
+        UserCredential userCredential = userCredentialRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email not found"));
+
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
+
+        String generatePassword = generateRandom(8, "PASSWORD");
+        userCredential.setPassword(bCryptUtil.hashPassword(generatePassword));
+        userCredentialRepository.save(userCredential);
+
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(userCredential.getEmail());
+        mailMessage.setSubject("Welcome to DDistance! Your Account Information");
+        mailMessage.setText("Welcome to DDistance! You have requested a password reset \n" +
+                "Here is your default password: "+generatePassword);
+        emailService.sendEmail(mailMessage);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Reset password")
+                .eTopicActivity(ETopicActivity.AUTH)
+                .build();
+        activityLogService.create(activityLogRequest);
+    }
+
+    @Override
+    public void resetPinMobile(ResetPinPasswordRequest request) {
+        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+
+        UserCredential userCredential = userCredentialRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email not found"));
+
+        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        }
+
+        String generatePin = generateRandom(6, "PIN");
+        userCredential.setPin(bCryptUtil.hashPassword(generatePin));
+        userCredentialRepository.save(userCredential);
+
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(userCredential.getEmail());
+        mailMessage.setSubject("Welcome to DDistance! Your Account Information");
+        mailMessage.setText("Welcome to DDistance! You have requested a pin reset \n" +
+                "Here is your default pin: "+generatePin);
+        emailService.sendEmail(mailMessage);
+
+        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                .userCredential(userCredential)
+                .title("Reset pin")
+                .eTopicActivity(ETopicActivity.AUTH)
+                .build();
+        activityLogService.create(activityLogRequest);
     }
 
     private RegisterResponse mapToResponse(UserCredential userCredential) {

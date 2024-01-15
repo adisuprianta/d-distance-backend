@@ -1,9 +1,6 @@
 package com.enigma.D_Distance_Mobile.controller;
 
-import com.enigma.D_Distance_Mobile.dto.request.ChangePasswordMerchantRequest;
-import com.enigma.D_Distance_Mobile.dto.request.ChangePinMerchantRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateMerchantRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateUserMerchantRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
@@ -88,6 +85,7 @@ public class MerchantController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
+
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST','DISTRIBUTOR')")
     public  ResponseEntity<?> getMerchantById(@PathVariable String id){
