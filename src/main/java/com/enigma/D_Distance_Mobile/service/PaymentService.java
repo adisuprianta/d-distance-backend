@@ -12,6 +12,7 @@ public interface PaymentService {
     PaymentResponse monthlyPayment(UpdatePaymentRequest request);
     void sendOtp (PaymentPinRequest request);
     List<PaymentResponse> getAllByInvoice(String id);
+//    List<PaymentResponse> getRiwayatCicilan;
     PaymentResponse findById(String id);
     PaymentResponse payTheRemainingBill(UpdatePaymentRequest request);
 }

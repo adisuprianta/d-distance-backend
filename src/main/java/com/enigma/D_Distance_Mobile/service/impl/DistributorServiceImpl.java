@@ -159,14 +159,14 @@ public class DistributorServiceImpl implements DistributorService {
         if (!userCredential.getRole().equals(ERole.ROLE_MERCHANT)) throw  new ResponseStatusException(HttpStatus.BAD_REQUEST,"user cannot get distributor");
         List<Distributor> distributorList = distributorRepository.findAll();
         List<Distributor> distributors = distributorList.stream()
-                .filter(distributor ->
-                        distributor.getInvoice().stream()
-                                .anyMatch(invoice ->
+                .filter(merchant ->
+                        merchant.getInvoice().stream().anyMatch(invoice ->
+                                invoice.getMerchant() != null &&
+                                        invoice.getMerchant().getUserCredential() != null &&
                                         invoice.getMerchant().getUserCredential().equals(userCredential)
-                                )
+                        )
                 )
-                .distinct()
-                .toList();
+                .collect(Collectors.toList());
         return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 

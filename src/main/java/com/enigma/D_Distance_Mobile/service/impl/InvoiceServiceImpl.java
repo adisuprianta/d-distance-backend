@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -212,45 +213,54 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request) {
+        DecimalFormat df = new DecimalFormat("#.##");
         Invoice invoice = getInvoiceById(request.getId());
-        Double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
-        Double sisaHutang = Double.valueOf(invoice.getTotalAmount());
+        double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
+//        log.info("pe"+pembayaran);
+        double sisaHutang = Double.valueOf(invoice.getTotalAmount());
         List<Double> bunga = new ArrayList<>();
-        Double totalBunga = 0.0;
+
         for (int i = 0; i < request.getTenor(); i++) {
             sisaHutang -= pembayaran;
-            bunga.add(sisaHutang * (invoice.getInterest() / 100) / 12);
-            totalBunga += bunga.get(i);
+//            log.info("sisa"+sisaHutang);
+            bunga.add(Double.valueOf(df.format(sisaHutang * ((double) invoice.getInterest() / 100.0) / 12.0)));
+//            log.info("bungaaa"+bunga.get(i));
+//            totalBunga += bunga.get(i);
         }
-        Double pemabyaranPerBulan = pembayaran + totalBunga / request.getTenor();
+        double totalBunga = bunga.stream().mapToDouble(Double::doubleValue).sum();
+//        log.info(String.valueOf(totalBunga));
+//        log.info(String.valueOf(totalBunga));
+//        log.info(String.valueOf(pembayaran));
+        Double pemabyaranPerBulan = Double.valueOf(df.format(pembayaran + totalBunga / request.getTenor()));
 
 
         InvoiceResponse invoiceResponse = mapToResponse(invoice);
         invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
-        invoiceResponse.setGrandTotal(pemabyaranPerBulan * 12);
+        invoiceResponse.setGrandTotal(pemabyaranPerBulan * request.getTenor());
         return invoiceResponse;
     }
 
     @Override
     public InvoiceResponse updateTenor(UpdateTenorRequest request) {
-        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+//        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        if (!confirmationToken.getUser().getId().equals(userCredential.getId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Otp is invalid");
-        }
+//        if (!confirmationToken.getUser().getId().equals(userCredential.getId())) {
+//            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Otp is invalid");
+//        }
 
+        DecimalFormat df = new DecimalFormat("#.##");
         Invoice invoice = getInvoiceById(request.getId());
-        Double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
-        Double sisaHutang = Double.valueOf(invoice.getTotalAmount());
+        double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
+        double sisaHutang = Double.valueOf(invoice.getTotalAmount());
         List<Double> bunga = new ArrayList<>();
-        Double totalBunga = 0.0;
         for (int i = 0; i < request.getTenor(); i++) {
             sisaHutang -= pembayaran;
-            bunga.add(sisaHutang * (invoice.getInterest() / 100) / 12);
-            totalBunga += bunga.get(i);
+            bunga.add(Double.valueOf(df.format(sisaHutang * ((double) invoice.getInterest() / 100.0) / 12.0)));
         }
-        Double pemabyaranPerBulan = pembayaran + totalBunga / request.getTenor();
+        double totalBunga = bunga.stream().mapToDouble(Double::doubleValue).sum();
+        Double pemabyaranPerBulan = Double.valueOf(df.format(pembayaran + totalBunga / request.getTenor()));
+
         LocalDate jatuhTempo = invoice.getDueDate().plusDays(7);
         sisaHutang = Double.valueOf(invoice.getTotalAmount());
         for (int i = 0; i < request.getTenor(); i++) {
@@ -351,7 +361,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .map(payments ->
                         payments.stream().allMatch(Payment::getStatus)
                 )
-                .orElse(false);
+                .orElse(true);
 
         Integer jumlahDiBayar = Optional.ofNullable(invoice.getPayment())
                 .map(payments ->
@@ -375,6 +385,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .jumlahPayment((invoice.getPayment() != null) ? invoice.getPayment().size() : 0)
                 .jumlahDiBayar(jumlahDiBayar)
                 .statusPembayaran(statusPembayaran)
+                .bunga(invoice.getInterest())
                 .build();
     }
 

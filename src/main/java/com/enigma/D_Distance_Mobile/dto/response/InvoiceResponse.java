@@ -33,5 +33,6 @@ public class InvoiceResponse {
     private Boolean statusTenor;
     private Integer jumlahPayment;
     private Integer jumlahDiBayar;
+    private Integer bunga;
 
 }
