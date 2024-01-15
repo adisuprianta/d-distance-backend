@@ -4,6 +4,7 @@ import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -12,7 +13,7 @@ public interface DistributorService {
 
     DistributorResponse update (UpdateDistributorRequest request);
     DistributorResponse updateByUser(UpdateUserDistributorRequest request);
-    List<DistributorResponse> findAll();
+    Page<DistributorResponse> findAll(SearchRequest request);
     List<DistributorResponse> findAllByUserLogin();
     DistributorResponse getById(String id);
     Distributor getDistributorById(String id);

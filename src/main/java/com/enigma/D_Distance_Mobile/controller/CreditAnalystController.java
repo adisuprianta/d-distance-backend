@@ -4,10 +4,12 @@ import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.CreditAnalystResponse;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
+import com.enigma.D_Distance_Mobile.dto.response.PagingResponse;
 import com.enigma.D_Distance_Mobile.service.AdminService;
 import com.enigma.D_Distance_Mobile.service.CreditAnalystService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -66,12 +68,30 @@ public class CreditAnalystController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST')")
-    public ResponseEntity<?> getAll(){
-        List<CreditAnalystResponse> creditAnalystResponses = creditAnalystService.getAll();
+    public ResponseEntity<?> getAll(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "100") Integer size,
+            @RequestParam(required = false, defaultValue = "asc") String direction,
+            @RequestParam(required = false, defaultValue = "name") String sortBy
+    ){
+        SearchRequest searchRequest = SearchRequest.builder()
+                .direction(direction)
+                .page(page)
+                .size(size)
+                .sortBy(sortBy)
+                .build();
+        Page<CreditAnalystResponse> creditAnalystResponses = creditAnalystService.getAll(searchRequest);
+        PagingResponse pagingResponse = PagingResponse.builder()
+                .count(creditAnalystResponses.getTotalElements())
+                .totalPages(creditAnalystResponses.getTotalPages())
+                .page(page)
+                .size(size)
+                .build();
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get all credit analyst")
                 .statusCode(HttpStatus.OK.value())
-                .data(creditAnalystResponses)
+                .data(creditAnalystResponses.getContent())
+                .paging(pagingResponse)
                 .build();
         return ResponseEntity
                 .status(HttpStatus.OK)

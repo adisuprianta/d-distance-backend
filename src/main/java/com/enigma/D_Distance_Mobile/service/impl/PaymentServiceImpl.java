@@ -12,6 +12,7 @@ import com.enigma.D_Distance_Mobile.entity.Payment;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
 import com.enigma.D_Distance_Mobile.repository.PaymentRepository;
 import com.enigma.D_Distance_Mobile.service.*;
+import com.enigma.D_Distance_Mobile.util.ValidationUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,6 +45,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final OtpService otpService;
 //    private final InvoiceService invoiceService;
     private final ActivityLogService activityLogService;
+    private final ValidationUtil validationUtil;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -55,6 +57,7 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public PaymentResponse monthlyPayment(UpdatePaymentRequest request) {
+        validationUtil.validate(request);
         Payment payment = getById(request.getId());
         payment.setStatus(true);
         payment.setTanggalBayar(LocalDate.now());
@@ -75,6 +78,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public void sendOtp(PaymentPinRequest request) {
+        validationUtil.validate(request);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
         Integer time = 5;
@@ -108,6 +112,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public PaymentResponse payTheRemainingBill(UpdatePaymentRequest request) {
+        validationUtil.validate(request);
         Payment payment = getById(request.getId());
         Double kons = 0.5;
         Double total = kons*payment.getBunga();

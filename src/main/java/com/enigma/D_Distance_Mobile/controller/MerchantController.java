@@ -4,10 +4,12 @@ import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
+import com.enigma.D_Distance_Mobile.dto.response.PagingResponse;
 import com.enigma.D_Distance_Mobile.entity.Merchant;
 import com.enigma.D_Distance_Mobile.service.MerchantService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,20 +27,39 @@ public class MerchantController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST','DISTRIBUTOR')")
-    public ResponseEntity<?> getAllMerchant(){
-        List<MerchantResponse> merchantResponses = merchantService.findAll();
+    public ResponseEntity<?> getAllMerchant(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "100") Integer size,
+            @RequestParam(required = false, defaultValue = "asc") String direction,
+            @RequestParam(required = false, defaultValue = "name") String sortBy
+    ) {
+        SearchRequest searchRequest = SearchRequest.builder()
+                .direction(direction)
+                .page(page)
+                .size(size)
+                .sortBy(sortBy)
+                .build();
+        Page<MerchantResponse> merchantResponses = merchantService.findAll(searchRequest);
+        PagingResponse pagingResponse = PagingResponse.builder()
+                .count(merchantResponses.getTotalElements())
+                .totalPages(merchantResponses.getTotalPages())
+                .page(page)
+                .size(size)
+                .build();
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get all merchant")
                 .statusCode(HttpStatus.OK.value())
-                .data(merchantResponses)
+                .data(merchantResponses.getContent())
+                .paging(pagingResponse)
                 .build();
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(response);
     }
+
     @GetMapping("/dashboard")
     @PreAuthorize("hasRole('DISTRIBUTOR')")
-    public ResponseEntity<?> getMerchant(){
+    public ResponseEntity<?> getMerchant() {
         List<MerchantResponse> merchantResponses = merchantService.findAllByUserLogin();
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get all merchant")
@@ -88,7 +109,7 @@ public class MerchantController {
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST','DISTRIBUTOR')")
-    public  ResponseEntity<?> getMerchantById(@PathVariable String id){
+    public ResponseEntity<?> getMerchantById(@PathVariable String id) {
         MerchantResponse merchantResponse = merchantService.getById(id);
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get merchant")
@@ -99,9 +120,10 @@ public class MerchantController {
                 .status(HttpStatus.OK)
                 .body(response);
     }
+
     @GetMapping(value = "/my")
     @PreAuthorize("hasRole('MERCHANT')")
-    public  ResponseEntity<?> getByUser(){
+    public ResponseEntity<?> getByUser() {
         MerchantResponse merchantResponse = merchantService.getByUser();
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get merchant by user")
@@ -115,7 +137,7 @@ public class MerchantController {
 
     @PutMapping("/updateByAdmin")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> updateMerchant(@RequestBody UpdateMerchantRequest request){
+    public ResponseEntity<?> updateMerchant(@RequestBody UpdateMerchantRequest request) {
         MerchantResponse merchantResponse = merchantService.update(request);
         CommonResponse<MerchantResponse> response = CommonResponse.<MerchantResponse>builder()
                 .message("successfully update merchant")
@@ -126,9 +148,10 @@ public class MerchantController {
                 .status(HttpStatus.OK)
                 .body(response);
     }
+
     @PutMapping
     @PreAuthorize("hasRole('MERCHANT')")
-    public ResponseEntity<?> updateByUser(@RequestBody UpdateUserMerchantRequest request){
+    public ResponseEntity<?> updateByUser(@RequestBody UpdateUserMerchantRequest request) {
         MerchantResponse merchantResponse = merchantService.updateByUser(request);
         CommonResponse<MerchantResponse> response = CommonResponse.<MerchantResponse>builder()
                 .message("successfully update merchant by user")

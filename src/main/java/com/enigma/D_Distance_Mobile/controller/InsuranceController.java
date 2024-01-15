@@ -1,13 +1,16 @@
 package com.enigma.D_Distance_Mobile.controller;
 
 import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.SearchRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.InsuranceResponse;
+import com.enigma.D_Distance_Mobile.dto.response.PagingResponse;
 import com.enigma.D_Distance_Mobile.service.InsuranceService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -38,12 +41,30 @@ public class InsuranceController {
     }
     @GetMapping
     @PreAuthorize("hasAnyRole('MERCHANT','CREDIT_ANALYST','ADMIN')")
-    public ResponseEntity<?> getAll(){
-        List<InsuranceResponse> insuranceResponses = insuranceService.getAll();
+    public ResponseEntity<?> getAll(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "100") Integer size,
+            @RequestParam(required = false, defaultValue = "asc") String direction,
+            @RequestParam(required = false, defaultValue = "status_survey") String sortBy
+    ){
+        SearchRequest searchRequest = SearchRequest.builder()
+                .direction(direction)
+                .page(page)
+                .size(size)
+                .sortBy(sortBy)
+                .build();
+        Page<InsuranceResponse> insuranceResponses = insuranceService.getAll(searchRequest);
+        PagingResponse pagingResponse = PagingResponse.builder()
+                .count(insuranceResponses.getTotalElements())
+                .totalPages(insuranceResponses.getTotalPages())
+                .page(page)
+                .size(size)
+                .build();
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get all insurance")
                 .statusCode(HttpStatus.OK.value())
-                .data(insuranceResponses)
+                .data(insuranceResponses.getContent())
+                .paging(pagingResponse)
                 .build();
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);

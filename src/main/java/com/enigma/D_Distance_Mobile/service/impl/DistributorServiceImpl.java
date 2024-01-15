@@ -6,19 +6,22 @@ import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
 import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
-import com.enigma.D_Distance_Mobile.entity.Distributor;
-import com.enigma.D_Distance_Mobile.entity.Invoice;
-import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
-import com.enigma.D_Distance_Mobile.entity.UserCredential;
+import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.DistributorRepository;
 import com.enigma.D_Distance_Mobile.repository.UserCredentialRepository;
 import com.enigma.D_Distance_Mobile.security.BCryptUtil;
 import com.enigma.D_Distance_Mobile.service.*;
 import com.enigma.D_Distance_Mobile.util.ValidationUtil;
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.core.Authentication;
@@ -31,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -117,7 +121,6 @@ public class DistributorServiceImpl implements DistributorService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
         Distributor distributor = findByUser(userCredential);
-
         try {
             validationUtil.validate(request);
             distributor.setName(request.getName());
@@ -149,10 +152,12 @@ public class DistributorServiceImpl implements DistributorService {
     }
 
     @Override
-    public List<DistributorResponse> findAll() {
+    public Page<DistributorResponse> findAll(SearchRequest request) {
 
-        List<Distributor> distributors = distributorRepository.findAll();
-        return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
+        Sort.Direction direction = Sort.Direction.fromString(request.getDirection());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), direction, request.getSortBy());
+        Page<Distributor> distributors = distributorRepository.findAll(pageable);
+        return distributors.map(this::mapToResponse);
     }
 
     @Override
@@ -169,7 +174,7 @@ public class DistributorServiceImpl implements DistributorService {
                                         invoice.getMerchant().getUserCredential().equals(userCredential)
                         )
                 )
-                .collect(Collectors.toList());
+                .toList();
         return distributors.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
@@ -220,6 +225,7 @@ public class DistributorServiceImpl implements DistributorService {
 
     @Override
     public void changePassword(ChangePasswordDistributorRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();

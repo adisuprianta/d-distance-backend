@@ -7,10 +7,17 @@ import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
 import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.InvoiceRepository;
 import com.enigma.D_Distance_Mobile.service.*;
+import com.enigma.D_Distance_Mobile.util.ValidationUtil;
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.core.Authentication;
@@ -45,6 +52,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final PaymentService paymentService;
     private final NotificationService notificationService;
     private final ActivityLogService activityLogService;
+    private final ValidationUtil validationUtil;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -55,6 +63,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public InvoiceResponse create(NewInvoiceRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
@@ -135,9 +144,12 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    public List<InvoiceResponse> getAll() {
-        List<Invoice> invoices = invoiceRepository.findAll();
-        return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
+    public Page<InvoiceResponse> getAll(SearchRequest request) {
+
+        Sort.Direction direction = Sort.Direction.fromString(request.getDirection());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), direction, request.getSortBy());
+        Page<Invoice> invoices = invoiceRepository.findAll(pageable);
+        return invoices.map(this::mapToResponse);
     }
 
     @Override
@@ -157,6 +169,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public InvoiceResponse updateById(UpdateInvoiceRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
@@ -216,6 +229,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public InvoiceResponse cekTagihanBulanan(CekTagihanBulananRequest request) {
+        validationUtil.validate(request);
         symbols.setDecimalSeparator('.');
         df.setDecimalFormatSymbols(symbols);
         Invoice invoice = getInvoiceById(request.getId());
@@ -246,6 +260,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public InvoiceResponse updateTenor(UpdateTenorRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
@@ -254,11 +269,11 @@ public class InvoiceServiceImpl implements InvoiceService {
         }
         symbols.setDecimalSeparator('.');
         df.setDecimalFormatSymbols(symbols);
-        DecimalFormat df = new DecimalFormat("#.##");
         Invoice invoice = getInvoiceById(request.getId());
         double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
         double sisaHutang = Double.valueOf(invoice.getTotalAmount());
         List<Double> bunga = new ArrayList<>();
+
         for (int i = 0; i < request.getTenor(); i++) {
             sisaHutang -= pembayaran;
             bunga.add(Double.valueOf(df.format(sisaHutang * ((double) invoice.getInterest() / 100.0) / 12.0)));

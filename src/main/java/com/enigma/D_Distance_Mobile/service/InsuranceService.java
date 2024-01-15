@@ -2,9 +2,11 @@ package com.enigma.D_Distance_Mobile.service;
 
 
 import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.SearchRequest;
 import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
 import com.enigma.D_Distance_Mobile.dto.response.InsuranceResponse;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -17,7 +19,7 @@ public interface InsuranceService {
     String getKtpMobile(String id);
     String getSiuMobile(String id);
     String getAgunanMobile(String id);
-    List<InsuranceResponse> getAll();
+    Page<InsuranceResponse> getAll(SearchRequest request);
     InsuranceResponse findById(String id);
     InsuranceResponse update(UpdateInsuranceRequest request);
 }

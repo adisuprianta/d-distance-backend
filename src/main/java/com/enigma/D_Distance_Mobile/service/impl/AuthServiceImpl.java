@@ -149,7 +149,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponse login(LoginRequest request) {
         log.info("Start login");
-//        validationUtil.validate(request);
+        validationUtil.validate(request);
         Authentication authenticate = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
                 request.getEmail().toLowerCase(),
                 request.getPassword()
@@ -196,6 +196,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void resetPasswordWeb(EmailRequest emailRequest) {
+        validationUtil.validate(emailRequest);
         UserCredential userCredential = userCredentialRepository.findByEmail(emailRequest.getEmail())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email not found"));
 
@@ -215,6 +216,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void resetPasswordMobile(ResetPinPasswordRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
 
         UserCredential userCredential = userCredentialRepository.findByEmail(request.getEmail())
@@ -246,6 +248,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void resetPinMobile(ResetPinPasswordRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
 
         UserCredential userCredential = userCredentialRepository.findByEmail(request.getEmail())

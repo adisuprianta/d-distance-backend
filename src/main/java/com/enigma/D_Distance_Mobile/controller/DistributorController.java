@@ -2,11 +2,14 @@ package com.enigma.D_Distance_Mobile.controller;
 
 import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
+import com.enigma.D_Distance_Mobile.dto.response.CreditAnalystResponse;
 import com.enigma.D_Distance_Mobile.dto.response.DistributorResponse;
+import com.enigma.D_Distance_Mobile.dto.response.PagingResponse;
 import com.enigma.D_Distance_Mobile.service.DistributorService;
 import com.enigma.D_Distance_Mobile.service.MerchantService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -39,12 +42,30 @@ public class DistributorController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','CREDIT_ANALYST','MERCHANT')")
-    public ResponseEntity<?> getAllDistributor(){
-        List<DistributorResponse> distributorResponses = distributorService.findAll();
+    public ResponseEntity<?> getAllDistributor(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "100") Integer size,
+            @RequestParam(required = false, defaultValue = "asc") String direction,
+            @RequestParam(required = false, defaultValue = "name") String sortBy
+    ){
+        SearchRequest searchRequest = SearchRequest.builder()
+                .direction(direction)
+                .page(page)
+                .size(size)
+                .sortBy(sortBy)
+                .build();
+        Page<DistributorResponse> distributorResponses = distributorService.findAll(searchRequest);
+        PagingResponse pagingResponse = PagingResponse.builder()
+                .count(distributorResponses.getTotalElements())
+                .totalPages(distributorResponses.getTotalPages())
+                .page(page)
+                .size(size)
+                .build();
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get all distributor")
                 .statusCode(HttpStatus.OK.value())
-                .data(distributorResponses)
+                .data(distributorResponses.getContent())
+                .paging(pagingResponse)
                 .build();
         return ResponseEntity
                 .status(HttpStatus.OK)

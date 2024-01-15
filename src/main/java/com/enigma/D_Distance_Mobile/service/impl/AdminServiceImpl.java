@@ -92,6 +92,7 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public AdminResponse update(UpdateAdminRequest request) {
+        validationUtil.validate(request);
         Admin admin = findById(request.getId());
         admin.setAddress(request.getAddress());
         admin.setName(request.getName());
@@ -112,6 +113,7 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public AdminResponse updateByUser(UpdateUserAdminRequest request) {
+        validationUtil.validate(request);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
         Admin admin = findByUser(userCredential);
@@ -137,12 +139,6 @@ public class AdminServiceImpl implements AdminService {
     @Transactional(readOnly = true)
     @Override
     public Page<AdminResponse> getAll(SearchRequest request) {
-        Specification<Admin> specification =(root, query, criteriaBuilder) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            return query.where(predicates.toArray(new Predicate[]{}))
-                    .getRestriction();
-        };
         Sort.Direction direction = Sort.Direction.fromString(request.getDirection());
         Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), direction, request.getSortBy());
         Page<Admin> admins = adminRepository.findAll(pageable);
@@ -175,6 +171,7 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public void changePassword(AkunChangePasswordRequest request) {
+        validationUtil.validate(request);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
 

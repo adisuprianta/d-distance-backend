@@ -4,20 +4,21 @@ import com.enigma.D_Distance_Mobile.constant.EColorNotif;
 import com.enigma.D_Distance_Mobile.constant.EInstallemnt;
 import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
-import com.enigma.D_Distance_Mobile.dto.request.ActivityLogRequest;
-import com.enigma.D_Distance_Mobile.dto.request.NotificationRequest;
-import com.enigma.D_Distance_Mobile.dto.request.NewInsuranceRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateInsuranceRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.InsuranceResponse;
-import com.enigma.D_Distance_Mobile.entity.Insurance;
-import com.enigma.D_Distance_Mobile.entity.Merchant;
-import com.enigma.D_Distance_Mobile.entity.OneTimePassword;
-import com.enigma.D_Distance_Mobile.entity.UserCredential;
+import com.enigma.D_Distance_Mobile.entity.*;
 import com.enigma.D_Distance_Mobile.repository.InsuranceRepository;
 import com.enigma.D_Distance_Mobile.service.*;
+import com.enigma.D_Distance_Mobile.util.ValidationUtil;
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.core.Authentication;
@@ -29,6 +30,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -43,6 +45,7 @@ public class InsuranceServiceImpl implements InsuranceService {
     private final FileService fileService;
     private final NotificationService notificationService;
     private final ActivityLogService activityLogService;
+    private final ValidationUtil validationUtil;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -67,6 +70,7 @@ public class InsuranceServiceImpl implements InsuranceService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public InsuranceResponse create(NewInsuranceRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
@@ -138,16 +142,20 @@ public class InsuranceServiceImpl implements InsuranceService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<InsuranceResponse> getAll() {
+    public Page<InsuranceResponse> getAll(SearchRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+        Sort.Direction direction = Sort.Direction.fromString(request.getDirection());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), direction, request.getSortBy());
         if (userCredential.getRole()== ERole.ROLE_MERCHANT){
             Merchant merchant = merchantService.findByUser(userCredential);
-            List<Insurance> insurances = insuranceRepository.findAllByMerchant(merchant);
-            return insurances.stream().map(this::mapToResponse).collect(Collectors.toList());
+            Page<Insurance> insurances = insuranceRepository.findAllByMerchant(merchant,pageable);
+            return insurances.map(this::mapToResponse);
         }
-        List<Insurance> insurances = insuranceRepository.findAll();
-        return insurances.stream().map(this::mapToResponse).collect(Collectors.toList());
+
+        Page<Insurance> insurances = insuranceRepository.findAll(pageable);
+        return insurances.map(this::mapToResponse);
     }
 
     @Override
@@ -160,7 +168,7 @@ public class InsuranceServiceImpl implements InsuranceService {
     public InsuranceResponse update(UpdateInsuranceRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-
+        validationUtil.validate(request);
 
         Insurance insurance = getInsurance(request.getId());
         insurance.setStatusSurvey(request.getInstallemnt());

@@ -1,16 +1,15 @@
 package com.enigma.D_Distance_Mobile.controller;
 
-import com.enigma.D_Distance_Mobile.dto.request.CekTagihanBulananRequest;
-import com.enigma.D_Distance_Mobile.dto.request.NewInvoiceRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateInvoiceRequest;
-import com.enigma.D_Distance_Mobile.dto.request.UpdateTenorRequest;
+import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CommonResponse;
 import com.enigma.D_Distance_Mobile.dto.response.CreditHistoryResponse;
 import com.enigma.D_Distance_Mobile.dto.response.InvoiceResponse;
+import com.enigma.D_Distance_Mobile.dto.response.PagingResponse;
 import com.enigma.D_Distance_Mobile.service.InvoiceService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -133,12 +132,30 @@ public class InvoiceController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MERCHANT','DISTRIBUTOR','ADMIN','CREDIT_ANALYST')")
-    public ResponseEntity<?> getAll(){
-        List<InvoiceResponse> invoiceResponses = invoiceService.getAll();
+    public ResponseEntity<?> getAll(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "100") Integer size,
+            @RequestParam(required = false, defaultValue = "desc") String direction,
+            @RequestParam(required = false, defaultValue = "waktu_pengajuan") String sortBy
+    ){
+        SearchRequest searchRequest = SearchRequest.builder()
+                .direction(direction)
+                .page(page)
+                .size(size)
+                .sortBy(sortBy)
+                .build();
+        Page<InvoiceResponse> invoiceResponses = invoiceService.getAll(searchRequest);
+        PagingResponse pagingResponse = PagingResponse.builder()
+                .count(invoiceResponses.getTotalElements())
+                .totalPages(invoiceResponses.getTotalPages())
+                .page(page)
+                .size(size)
+                .build();
         CommonResponse<?> response = CommonResponse.builder()
                 .message("successfully get all invoice")
                 .statusCode(HttpStatus.OK.value())
-                .data(invoiceResponses)
+                .data(invoiceResponses.getContent())
+                .paging(pagingResponse)
                 .build();
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);

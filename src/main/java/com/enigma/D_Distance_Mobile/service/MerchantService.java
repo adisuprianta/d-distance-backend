@@ -4,13 +4,14 @@ import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.MerchantResponse;
 import com.enigma.D_Distance_Mobile.entity.Merchant;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
 public interface MerchantService {
     Merchant save(Merchant merchant);
     Merchant updateBalance(UserCredential userCredential, Double balance);
-    List<MerchantResponse> findAll();
+    Page<MerchantResponse> findAll(SearchRequest request);
     List<MerchantResponse> findAllByUserLogin();
     Merchant findByUser(UserCredential userCredential);
     MerchantResponse getByUser();

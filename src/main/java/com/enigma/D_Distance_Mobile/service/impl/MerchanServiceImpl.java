@@ -21,6 +21,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.core.Authentication;
@@ -141,6 +146,7 @@ public class MerchanServiceImpl implements MerchantService {
 
     @Override
     public void changePassword(ChangePasswordMerchantRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
@@ -169,6 +175,7 @@ public class MerchanServiceImpl implements MerchantService {
 
     @Override
     public void changePin(ChangePinMerchantRequest request) {
+        validationUtil.validate(request);
         OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
@@ -224,10 +231,11 @@ public class MerchanServiceImpl implements MerchantService {
     }
 
     @Override
-    public List<MerchantResponse> findAll() {
-
-        List<Merchant> merchants = merchantRepository.findAll();
-        return merchants.stream().map(this::mapToResponse).collect(Collectors.toList());
+    public Page<MerchantResponse> findAll(SearchRequest request) {
+        Sort.Direction direction = Sort.Direction.fromString(request.getDirection());
+        Pageable pageable = PageRequest.of(request.getPage()-1,request.getSize(),direction,request.getDirection());
+        Page<Merchant> merchants = merchantRepository.findAll(pageable);
+        return merchants.map(this::mapToResponse);
     }
 
     @Override
@@ -244,7 +252,7 @@ public class MerchanServiceImpl implements MerchantService {
                                         invoice.getDistributor().getUserCredential().equals(userCredential)
                         )
                 )
-                .collect(Collectors.toList());
+                .toList();
         return merchants.stream().map(this::mapToResponse).collect(Collectors.toList());
 
     }

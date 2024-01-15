@@ -4,6 +4,7 @@ import com.enigma.D_Distance_Mobile.constant.ERole;
 import com.enigma.D_Distance_Mobile.constant.ETopicActivity;
 import com.enigma.D_Distance_Mobile.dto.request.*;
 import com.enigma.D_Distance_Mobile.dto.response.CreditAnalystResponse;
+import com.enigma.D_Distance_Mobile.entity.Admin;
 import com.enigma.D_Distance_Mobile.entity.CreditAnalyst;
 import com.enigma.D_Distance_Mobile.entity.Distributor;
 import com.enigma.D_Distance_Mobile.entity.UserCredential;
@@ -14,9 +15,15 @@ import com.enigma.D_Distance_Mobile.service.ActivityLogService;
 import com.enigma.D_Distance_Mobile.service.CreditAnalystService;
 import com.enigma.D_Distance_Mobile.service.UserService;
 import com.enigma.D_Distance_Mobile.util.ValidationUtil;
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -91,9 +99,12 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<CreditAnalystResponse> getAll() {
-        List<CreditAnalyst> creditAnalysts = creditAnalystRepository.findAll();
-        return creditAnalysts.stream().map(this::mapToResponse).collect(Collectors.toList());
+    public Page<CreditAnalystResponse> getAll(SearchRequest request) {
+
+        Sort.Direction direction = Sort.Direction.fromString(request.getDirection());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), direction, request.getSortBy());
+        Page<CreditAnalyst> creditAnalysts = creditAnalystRepository.findAll(pageable);
+        return creditAnalysts.map(this::mapToResponse);
     }
 
     @Override

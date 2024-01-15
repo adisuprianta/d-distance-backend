@@ -9,6 +9,7 @@ import com.enigma.D_Distance_Mobile.security.BCryptUtil;
 import com.enigma.D_Distance_Mobile.service.EmailService;
 import com.enigma.D_Distance_Mobile.service.OtpService;
 import com.enigma.D_Distance_Mobile.service.UserService;
+import com.enigma.D_Distance_Mobile.util.ValidationUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +33,7 @@ public class UserServiceImpl implements UserService {
     private final UserCredentialRepository userCredentialRepository;
     private final BCryptUtil bCryptUtil;
     private final EmailService emailService;
+    private final ValidationUtil validationUtil;
 
 
     @Value("${spring.mail.username}")
@@ -90,6 +92,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserCredential update(UpdateUserCredentialRequest request) {
+        validationUtil.validate(request);
         UserCredential userCredential = findById(request.getId());
         userCredential.setISenabled(request.getEnabled());
         userCredential.setRole(request.getRole());
