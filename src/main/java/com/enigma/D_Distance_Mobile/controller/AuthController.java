@@ -87,4 +87,15 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
+    @PutMapping("/sendOtp")
+    public ResponseEntity<?> sendOtp(@RequestBody EmailRequest request) {
+        String email = authService.sendOtp(request);
+        CommonResponse<?> response = CommonResponse.builder()
+                .message("successfully reset pin request")
+                .statusCode(HttpStatus.OK.value())
+                .data(email)
+                .build();
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
 }

@@ -278,6 +278,23 @@ public class AuthServiceImpl implements AuthService {
         activityLogService.create(activityLogRequest);
     }
 
+    @Override
+    public String sendOtp(EmailRequest request) {
+        UserCredential userCredential = userCredentialRepository.findByEmail(request.getEmail()).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "email not registered")
+        );
+        Integer time = 5;
+        String otp = otpService.createOtp(userCredential, time);
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setFrom(formMail);
+        mailMessage.setTo(userCredential.getEmail());
+        mailMessage.setSubject("This Is Otp");
+        mailMessage.setText("Your OTP Insurance Request: "
+                + otp);
+        emailService.sendEmail(mailMessage);
+        return userCredential.getEmail();
+    }
+
     private RegisterResponse mapToResponse(UserCredential userCredential) {
         return RegisterResponse.builder()
                 .email(userCredential.getEmail())

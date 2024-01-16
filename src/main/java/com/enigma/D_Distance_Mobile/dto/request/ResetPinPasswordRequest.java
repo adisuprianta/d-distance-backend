@@ -1,11 +1,16 @@
 package com.enigma.D_Distance_Mobile.dto.request;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.Builder;
 import lombok.Data;
 
 @Data
 @Builder
 public class ResetPinPasswordRequest {
+    @NotBlank(message = "otp is required")
     private String otp;
+    @NotBlank(message = "email is required")
+    @Pattern(regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$", message = "invalid email")
     private String email;
 }

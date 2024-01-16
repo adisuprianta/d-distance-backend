@@ -14,4 +14,5 @@ public interface AuthService {
     void resetPasswordWeb(EmailRequest request);
     void resetPasswordMobile(ResetPinPasswordRequest request);
     void resetPinMobile(ResetPinPasswordRequest request);
+    String sendOtp(EmailRequest request);
 }
