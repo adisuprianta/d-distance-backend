@@ -136,7 +136,7 @@ public class InvoiceController {
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "100") Integer size,
             @RequestParam(required = false, defaultValue = "desc") String direction,
-            @RequestParam(required = false, defaultValue = "waktu_pengajuan") String sortBy
+            @RequestParam(required = false, defaultValue = "waktuPengajuan") String sortBy
     ){
         SearchRequest searchRequest = SearchRequest.builder()
                 .direction(direction)

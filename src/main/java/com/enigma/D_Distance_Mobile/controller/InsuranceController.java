@@ -45,7 +45,7 @@ public class InsuranceController {
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "100") Integer size,
             @RequestParam(required = false, defaultValue = "asc") String direction,
-            @RequestParam(required = false, defaultValue = "status_survey") String sortBy
+            @RequestParam(required = false, defaultValue = "statusSurvey") String sortBy
     ){
         SearchRequest searchRequest = SearchRequest.builder()
                 .direction(direction)

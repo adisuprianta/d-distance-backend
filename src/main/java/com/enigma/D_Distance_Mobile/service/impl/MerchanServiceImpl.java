@@ -233,7 +233,7 @@ public class MerchanServiceImpl implements MerchantService {
     @Override
     public Page<MerchantResponse> findAll(SearchRequest request) {
         Sort.Direction direction = Sort.Direction.fromString(request.getDirection());
-        Pageable pageable = PageRequest.of(request.getPage()-1,request.getSize(),direction,request.getDirection());
+        Pageable pageable = PageRequest.of(request.getPage()-1,request.getSize(),direction,request.getSortBy());
         Page<Merchant> merchants = merchantRepository.findAll(pageable);
         return merchants.map(this::mapToResponse);
     }

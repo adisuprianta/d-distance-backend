@@ -66,7 +66,7 @@ public class AuthServiceImpl implements AuthService {
 
     private void registerSuperAdmin(AuthRequest request) {
         log.info("Start registerSuperAdmin");
-        validationUtil.validate(request);
+//        validationUtil.validate(request);
         Optional<UserCredential> username = userCredentialRepository.findByEmail(request.getEmail());
 
         if (username.isPresent()) return;

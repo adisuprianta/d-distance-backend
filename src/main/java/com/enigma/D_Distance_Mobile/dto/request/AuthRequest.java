@@ -17,11 +17,17 @@ public class AuthRequest {
     @NotBlank(message = "email is required")
     private String email;
     @NotBlank(message = "password is required")
-    @Size(min = 6, message = "must be greater than 6 character")
+    @Size(min = 8, message = "must be greater than 8 character")
     private String password;
+    @NotBlank(message = "pin is required")
+    @Size(min = 6, message = "must be greater than 6 character")
     private String pin;
+    @NotBlank(message = "address is required")
     private String addres;
+    @NotBlank(message = "phone number is required")
+    @Size(min = 11,  message = "must be greater than 11 character")
     private String phoneNumber;
+    @NotBlank(message = "pan is required")
     private String pan;
     @NotBlank(message = "name is required")
     private String name;
