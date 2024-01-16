@@ -1,6 +1,7 @@
 package com.enigma.D_Distance_Mobile.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,6 +14,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class LoginRequest {
     @NotBlank(message = "email is required")
+    @Pattern(regexp = "^[a-zA-Z0-9_]+[a-zA-Z0-9_.]*@[a-zA-Z0-9]+([.][a-zA-Z]+)+$", message = "invalid email")
     private String email;
     @NotBlank(message = "password is required")
     @Size(min = 6, message = "must be greater than 6 character")

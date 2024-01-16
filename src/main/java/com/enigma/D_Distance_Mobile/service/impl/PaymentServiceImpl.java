@@ -150,6 +150,8 @@ public class PaymentServiceImpl implements PaymentService {
                 .tanggalPembayaran(payment.getTanggalBayar()==null?null:payment.getTanggalBayar().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .tagihan(payment.getAmount())
                 .statusPembayaran(statusPembayaran)
+                .paymentTo(payment.getPaymentTo())
+                .paymentAmount(payment.getPaymentAmount())
                 .sisaTagihan(payment.getSisaHutang()-payment.getAmount())
                 .tanggalFaktur(payment.getJatuhTempo().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .build();

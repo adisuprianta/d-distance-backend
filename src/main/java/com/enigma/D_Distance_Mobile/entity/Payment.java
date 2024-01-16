@@ -31,6 +31,8 @@ public class Payment {
     @Column(name = "sisa_hutang")
     private Double sisaHutang;
     private Double bunga;
+    private Integer paymentTo;
+    private Integer paymentAmount;
     @ManyToOne
     @JoinColumn(name = "invoice_id")
     @JsonBackReference

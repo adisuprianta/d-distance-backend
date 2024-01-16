@@ -15,9 +15,10 @@ import lombok.NoArgsConstructor;
 @Builder
 public class AuthRequest {
     @NotBlank(message = "email is required")
+    @Pattern(regexp = "^[a-zA-Z0-9_]+[a-zA-Z0-9_.]*@[a-zA-Z0-9]+([.][a-zA-Z]+)+$",message = "invalid email")
     private String email;
     @NotBlank(message = "password is required")
-    @Size(min = 8, message = "must be greater than 8 character")
+    @Size(min = 6, message = "must be greater than 6 character")
     private String password;
     @NotBlank(message = "pin is required")
     @Size(min = 6, message = "must be greater than 6 character")

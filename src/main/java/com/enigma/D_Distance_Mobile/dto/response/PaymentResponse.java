@@ -18,5 +18,7 @@ public class PaymentResponse {
     private String tanggalFaktur;
     private Boolean statusPembayaran;
     private String tanggalPembayaran;
+    private Integer paymentTo;
+    private Integer paymentAmount;
 
 }

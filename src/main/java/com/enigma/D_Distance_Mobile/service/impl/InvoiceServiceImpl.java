@@ -284,9 +284,12 @@ public class InvoiceServiceImpl implements InvoiceService {
         LocalDate jatuhTempo = invoice.getDueDate().plusDays(7);
         sisaHutang = Double.valueOf(invoice.getTotalAmount());
         for (int i = 0; i < request.getTenor(); i++) {
+
             Payment payment = Payment.builder()
                     .invoice(invoice)
                     .amount(pemabyaranPerBulan)
+                    .paymentTo(i+1)
+                    .paymentAmount(request.getTenor())
                     .status(false)
                     .bunga(totalBunga)
                     .jatuhTempo(jatuhTempo)
