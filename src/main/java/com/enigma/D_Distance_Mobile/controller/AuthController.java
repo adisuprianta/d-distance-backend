@@ -87,7 +87,7 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(response);
     }
-    @PutMapping("/sendOtp")
+    @PostMapping("/sendOtp")
     public ResponseEntity<?> sendOtp(@RequestBody EmailRequest request) {
         String email = authService.sendOtp(request);
         CommonResponse<?> response = CommonResponse.builder()
