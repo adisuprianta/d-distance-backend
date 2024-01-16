@@ -16,8 +16,7 @@ public class PaymentResponse {
     private Double sisaTagihan;
     private Double tagihan;
     private String tanggalFaktur;
-//    private String
-
+    private Boolean statusPembayaran;
     private String tanggalPembayaran;
 
 }

@@ -31,6 +31,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -100,7 +101,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .filter(payment ->
                         payment.getStatus() || (ChronoUnit.DAYS.between(currentDate, payment.getJatuhTempo()) <= 30)
                 ).sorted(Comparator.comparing(Payment::getJatuhTempo).reversed())
-                .collect(Collectors.toList());
+                .toList();
         return collect.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
@@ -139,14 +140,16 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private PaymentResponse mapToResponse(Payment payment) {
-
-
+        Boolean statusPembayaran = Optional.ofNullable(payment.getTanggalBayar())
+                .map(date ->date.isBefore(payment.getJatuhTempo()))
+                .orElse(null);
         return PaymentResponse.builder()
                 .id(payment.getId())
                 .namaToko(payment.getInvoice().getMerchant().getName())
                 .namaDistributor(payment.getInvoice().getDistributor().getName())
                 .tanggalPembayaran(payment.getTanggalBayar()==null?null:payment.getTanggalBayar().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .tagihan(payment.getAmount())
+                .statusPembayaran(statusPembayaran)
                 .sisaTagihan(payment.getSisaHutang()-payment.getAmount())
                 .tanggalFaktur(payment.getJatuhTempo().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
                 .build();
