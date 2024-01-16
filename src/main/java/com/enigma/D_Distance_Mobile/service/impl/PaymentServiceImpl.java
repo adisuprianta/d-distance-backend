@@ -47,6 +47,9 @@ public class PaymentServiceImpl implements PaymentService {
 //    private final InvoiceService invoiceService;
     private final ActivityLogService activityLogService;
     private final ValidationUtil validationUtil;
+    private final KonstanService konstanService;
+//    @Value("${app.d-distance.konstan}")
+//    private Double kons;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -117,7 +120,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentResponse payTheRemainingBill(UpdatePaymentRequest request) {
         validationUtil.validate(request);
         Payment payment = getById(request.getId());
-        Double kons = 0.5;
+        Double kons = konstanService.findOne().getValue();
         Double total = kons*payment.getBunga();
         List<Payment> payments = paymentRepository.findAllByInvoice(payment.getInvoice());
         payments.forEach(payment1 -> {

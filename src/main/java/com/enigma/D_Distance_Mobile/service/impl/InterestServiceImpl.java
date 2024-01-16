@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -48,9 +49,10 @@ public class InterestServiceImpl implements InterestService {
 
     @PostConstruct
     private void init(){
-        interestRepository.deleteAll();
-
+        Optional<Interest> byId = interestRepository.findById("8a8ae47e8d125758018d1257606d0000");
+        if (byId.isPresent()) return;
         Interest interest = Interest.builder()
+                .id("8a8ae47e8d125758018d1257606d0000")
                 .value(5)
                 .build();
         interestRepository.save(interest);

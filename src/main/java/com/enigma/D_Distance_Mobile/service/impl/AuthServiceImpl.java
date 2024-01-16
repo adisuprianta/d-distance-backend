@@ -48,8 +48,10 @@ public class AuthServiceImpl implements AuthService {
     private final AdminService adminService;
     private final ActivityLogService activityLogService;
 
-    private String adminEmail = "admin@gmail.com";
-    private String password = "password";
+    @Value("${app.d.distance.admin-email}")
+    private String adminEmail;
+    @Value("${app.d.distance.admin-password}")
+    private String password;
 
 
     @Value("${spring.mail.username}")
