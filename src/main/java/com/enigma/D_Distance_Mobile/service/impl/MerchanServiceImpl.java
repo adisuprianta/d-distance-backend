@@ -297,31 +297,41 @@ public class MerchanServiceImpl implements MerchantService {
 //        EPayment status = distributor.getInvoice().stream().;
 
         EPayment ePayment = Optional.ofNullable(merchant.getInvoice())
-                        .map(invoices -> invoices.stream().map(invoice -> {
-                            if (EInstallemnt.DITOLAK.equals(invoice.getApproval())) {
-                                return EPayment.GAGAL;
-                            }
-                            Boolean isTrue = invoice.getPayment().stream().anyMatch(
-                                    payment -> {
-                                        LocalDate tanggalBayar = payment.getTanggalBayar();
-                                        LocalDate jatuhTempo = payment.getJatuhTempo();
+                .map(invoices -> invoices.stream().map(invoice -> {
+                    if (EInstallemnt.DITOLAK.equals(invoice.getApproval())) {
+                        return EPayment.GAGAL;
+                    }
 
-                                        // Cek apakah salah satu tanggal null
-                                        if (tanggalBayar == null || jatuhTempo == null) {
-                                            return false; // Atau sesuaikan dengan logika Anda
-                                        }
+                    Boolean isLatePayment = invoice.getPayment().stream().anyMatch(payment -> {
+                        LocalDate tanggalBayar = payment.getTanggalBayar();
+                        LocalDate jatuhTempo = payment.getJatuhTempo();
 
-                                        // Lakukan perbandingan hanya jika keduanya tidak null
-                                        return tanggalBayar.compareTo(jatuhTempo) > 0;
-                                    }
-                            );
+                        // Cek apakah salah satu tanggal null
+                        if (tanggalBayar == null || jatuhTempo == null) {
+                            return false; // Sesuaikan dengan logika Anda
+                        }
 
-                            if (isTrue) {
-                                return EPayment.TIDAK_LANCAR;
-                            }
-                            return EPayment.LANCAR;
-                        }).findFirst().orElse(EPayment.LANCAR))
-                        .orElse(EPayment.LANCAR);
+                        // Lakukan perbandingan hanya jika keduanya tidak null
+                        return tanggalBayar.isAfter(jatuhTempo);
+                    });
+
+                    if (isLatePayment) {
+                        return EPayment.TIDAK_LANCAR;
+                    } else {
+                        return EPayment.LANCAR;
+                    }
+                }).reduce((result1, result2) -> {
+                    // Gabungkan hasil dari setiap invoice
+                    if (EPayment.GAGAL.equals(result1) || EPayment.GAGAL.equals(result2)) {
+                        return EPayment.GAGAL;
+                    } else if (EPayment.TIDAK_LANCAR.equals(result1) || EPayment.TIDAK_LANCAR.equals(result2)) {
+                        return EPayment.TIDAK_LANCAR;
+                    } else {
+                        return EPayment.LANCAR;
+                    }
+                }).orElse(EPayment.LANCAR))
+                .orElse(EPayment.LANCAR);
+
 
         return MerchantResponse.builder()
                 .id(merchant.getId())

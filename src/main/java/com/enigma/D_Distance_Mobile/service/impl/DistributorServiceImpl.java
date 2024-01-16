@@ -293,26 +293,37 @@ public class DistributorServiceImpl implements DistributorService {
                     if (EInstallemnt.DITOLAK.equals(invoice.getApproval())) {
                         return EPayment.GAGAL;
                     }
-                        Boolean isTrue = invoice.getPayment().stream().anyMatch(
-                                payment -> {
-                                    LocalDate tanggalBayar = payment.getTanggalBayar();
-                                    LocalDate jatuhTempo = payment.getJatuhTempo();
 
-                                    // Cek apakah salah satu tanggal null
-                                    if (tanggalBayar == null || jatuhTempo == null) {
-                                        return false; // Atau sesuaikan dengan logika Anda
-                                    }
+                    Boolean isLatePayment = invoice.getPayment().stream().anyMatch(payment -> {
+                        LocalDate tanggalBayar = payment.getTanggalBayar();
+                        LocalDate jatuhTempo = payment.getJatuhTempo();
 
-                                    // Lakukan perbandingan hanya jika keduanya tidak null
-                                    return tanggalBayar.compareTo(jatuhTempo) > 0;
-                                }
-                        );
-                    if (isTrue) {
+                        // Cek apakah salah satu tanggal null
+                        if (tanggalBayar == null || jatuhTempo == null) {
+                            return false; // Sesuaikan dengan logika Anda
+                        }
+
+                        // Lakukan perbandingan hanya jika keduanya tidak null
+                        return tanggalBayar.isAfter(jatuhTempo);
+                    });
+
+                    if (isLatePayment) {
                         return EPayment.TIDAK_LANCAR;
+                    } else {
+                        return EPayment.LANCAR;
                     }
-                    return EPayment.LANCAR;
-                }).findFirst().orElse(EPayment.LANCAR))
+                }).reduce((result1, result2) -> {
+                    // Gabungkan hasil dari setiap invoice
+                    if (EPayment.GAGAL.equals(result1) || EPayment.GAGAL.equals(result2)) {
+                        return EPayment.GAGAL;
+                    } else if (EPayment.TIDAK_LANCAR.equals(result1) || EPayment.TIDAK_LANCAR.equals(result2)) {
+                        return EPayment.TIDAK_LANCAR;
+                    } else {
+                        return EPayment.LANCAR;
+                    }
+                }).orElse(EPayment.LANCAR))
                 .orElse(EPayment.LANCAR);
+
         return DistributorResponse.builder()
                 .id(distributor.getId())
                 .enabled(distributor.getUserCredential().isEnabled())

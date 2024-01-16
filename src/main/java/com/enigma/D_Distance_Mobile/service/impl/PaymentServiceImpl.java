@@ -99,7 +99,9 @@ public class PaymentServiceImpl implements PaymentService {
         List<Payment> payments = paymentRepository.findAll();
         List<Payment> collect = payments.stream()
                 .filter(payment ->
-                        payment.getStatus() || (ChronoUnit.DAYS.between(currentDate, payment.getJatuhTempo()) <= 30)
+                        payment.getInvoice().getId().equals(id) &&
+                                (payment.getStatus() || (ChronoUnit.DAYS.between(currentDate, payment.getJatuhTempo()) <= 30)
+                                )
                 ).sorted(Comparator.comparing(Payment::getJatuhTempo).reversed())
                 .toList();
         return collect.stream().map(this::mapToResponse).collect(Collectors.toList());
