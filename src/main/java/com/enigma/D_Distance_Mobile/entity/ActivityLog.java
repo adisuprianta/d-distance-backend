@@ -30,5 +30,7 @@ public class ActivityLog {
     private UserCredential userCredential;
     private LocalDateTime dateTime;
     private String title;
-    private ETopicActivity eTopicActivity;
+
+    @Enumerated(EnumType.STRING)
+    private ETopicActivity activity;
 }
