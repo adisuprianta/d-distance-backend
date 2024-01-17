@@ -33,11 +33,11 @@ public class ActivityLogServiceImpl implements ActivityLogService {
 
     @Override
     public ActivityLogResponse create(ActivityLogRequest request) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
 
         ActivityLog activityLog = ActivityLog.builder()
-                .userCredential(userCredential)
+                .userCredential(request.getUserCredential())
                 .dateTime(LocalDateTime.now())
                 .title(request.getTitle())
                 .eTopicActivity(request.getETopicActivity())
