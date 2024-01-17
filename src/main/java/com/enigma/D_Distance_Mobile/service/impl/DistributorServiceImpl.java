@@ -112,7 +112,7 @@ public class DistributorServiceImpl implements DistributorService {
             return mapToResponse(distributor);
         }catch (DataIntegrityViolationException e) {
             log.error("Error update: {}", e.getMessage());
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "data already exist");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "distributor already exist");
         }
     }
 

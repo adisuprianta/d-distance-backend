@@ -83,8 +83,7 @@ public class AdminServiceImpl implements AdminService {
             adminRepository.saveAndFlush(admin);
             log.info("End createNew");
             return mapToResponse(admin);
-        } catch (
-                DataIntegrityViolationException e) {
+        } catch (DataIntegrityViolationException e) {
             log.error("Error createNew: {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.CONFLICT, "admin already exist");
         }
@@ -92,23 +91,29 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public AdminResponse update(UpdateAdminRequest request) {
-        validationUtil.validate(request);
-        Admin admin = findById(request.getId());
-        admin.setAddress(request.getAddress());
-        admin.setName(request.getName());
-        admin.setPhoneNumber(request.getPhoneNumber());
+        try {
+            validationUtil.validate(request);
+            Admin admin = findById(request.getId());
+            admin.setAddress(request.getAddress());
+            admin.setName(request.getName());
+            admin.setPhoneNumber(request.getPhoneNumber());
 
-        UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
-                .enabled(request.getEnabled())
-                .id(admin.getUserCredential().getId())
-                .email(request.getEmail())
-                .role(request.getRole())
-                .build();
-        userService.update(updateUserCredentialRequest);
+            UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
+                    .enabled(request.getEnabled())
+                    .id(admin.getUserCredential().getId())
+                    .email(request.getEmail())
+                    .role(request.getRole())
+                    .build();
+            userService.update(updateUserCredentialRequest);
 
-        adminRepository.saveAndFlush(admin);
+            adminRepository.saveAndFlush(admin);
 
-        return mapToResponse(admin);
+            return mapToResponse(admin);
+        }catch (DataIntegrityViolationException e) {
+            log.error("Error createNew: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "admin already exist");
+        }
+
     }
 
     @Override

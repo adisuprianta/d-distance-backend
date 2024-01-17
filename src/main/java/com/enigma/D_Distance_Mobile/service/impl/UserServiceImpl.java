@@ -92,12 +92,18 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserCredential update(UpdateUserCredentialRequest request) {
-        validationUtil.validate(request);
-        UserCredential userCredential = findById(request.getId());
-        userCredential.setISenabled(request.getEnabled());
-        userCredential.setRole(request.getRole());
-        userCredential.setEmail(request.getEmail());
-        return userCredentialRepository.saveAndFlush(userCredential);
+        try{
+            validationUtil.validate(request);
+            UserCredential userCredential = findById(request.getId());
+            userCredential.setISenabled(request.getEnabled());
+            userCredential.setRole(request.getRole());
+            userCredential.setEmail(request.getEmail());
+            return userCredentialRepository.saveAndFlush(userCredential);
+        }catch (DataIntegrityViolationException e) {
+            log.error("Error createNew: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "user already exist");
+        }
+
     }
 
     @Override

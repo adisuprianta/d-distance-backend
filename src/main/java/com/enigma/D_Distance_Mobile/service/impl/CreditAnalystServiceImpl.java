@@ -79,22 +79,26 @@ public class CreditAnalystServiceImpl implements CreditAnalystService {
 
     @Override
     public CreditAnalystResponse update(UpdateCreditAnalystRequest request) {
-        validationUtil.validate(request);
-        CreditAnalyst creditAnalyst = findById(request.getId());
-        creditAnalyst.setAddress(request.getAddress());
-        creditAnalyst.setName(request.getName());
-        creditAnalyst.setPhoneNumber(request.getPhoneNumber());
+        try {
+            validationUtil.validate(request);
+            CreditAnalyst creditAnalyst = findById(request.getId());
+            creditAnalyst.setAddress(request.getAddress());
+            creditAnalyst.setName(request.getName());
+            creditAnalyst.setPhoneNumber(request.getPhoneNumber());
 
-        UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
-                .enabled(request.getEnabled())
-                .id(creditAnalyst.getUserCredential().getId())
-                .role(request.getRole())
-                .email(request.getEmail())
-                .build();
-        userService.update(updateUserCredentialRequest);
+            UpdateUserCredentialRequest updateUserCredentialRequest = UpdateUserCredentialRequest.builder()
+                    .enabled(request.getEnabled())
+                    .id(creditAnalyst.getUserCredential().getId())
+                    .role(request.getRole())
+                    .email(request.getEmail())
+                    .build();
+            userService.update(updateUserCredentialRequest);
 
-        creditAnalystRepository.saveAndFlush(creditAnalyst);
-        return mapToResponse(creditAnalyst);
+            creditAnalystRepository.saveAndFlush(creditAnalyst);
+            return mapToResponse(creditAnalyst);
+        }catch (DataIntegrityViolationException e){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "credit analyst already exist");
+        }
     }
 
     @Transactional(readOnly = true)
