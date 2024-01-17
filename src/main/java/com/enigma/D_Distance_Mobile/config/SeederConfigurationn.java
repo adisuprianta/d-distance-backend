@@ -64,7 +64,7 @@ public class SeederConfigurationn implements CommandLineRunner {
                 .name("Nama Merchant")
                 .userCredential(userCredential)
                 .address("alamat merchant no. 21")
-                .phoneNumber("0892381293")
+                .phoneNumber("08923812931")
                 .balance(0L)
                 .pan("02389128")
                 .build();
@@ -79,7 +79,7 @@ public class SeederConfigurationn implements CommandLineRunner {
                 .email(creditAnalystEmail)
                 .name("User Credit Analyst")
                 .address("alamat merchant no. 66")
-                .phoneNumber("0896516182")
+                .phoneNumber("08965161821")
                 .enabled(true)
                 .build();
         creditAnalystService.create(newCreditAnalystRequest);
@@ -101,7 +101,7 @@ public class SeederConfigurationn implements CommandLineRunner {
                 .userCredential(userCredential)
                 .name("Nama Distributor")
                 .companyId("D001")
-                .phoneNumber("0892827387")
+                .phoneNumber("08928273871")
                 .address("alamat distributor no. 41")
                 .pan("72917201")
                 .build();
