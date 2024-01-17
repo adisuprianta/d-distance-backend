@@ -1,5 +1,7 @@
 package com.enigma.D_Distance_Mobile.dto.request;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -21,11 +23,12 @@ public class NewInvoiceRequest {
     private String judul;
     @NotBlank(message = "id distributor is required")
     private String idDistributor;
-    @NotBlank(message = "jumlah tagihan is required")
+    @NotNull(message = "jumlah tagihan is required")
+    @Min(value = 1, message = "quantity must be greater than 0")
     private Long jumlahTagihan;
-    @NotNull(message = "tanggal tagihan is required")
+//    @NotNull(message = "tanggal tagihan is required")
     private LocalDate tanggalTagihan;
-    @NotBlank(message = "tanggal jatuh tempo is required")
+//    @NotBlank(message = "tanggal jatuh tempo is required")
     private LocalDate tanggalJatuhTempo;
     @NotBlank(message = "otp is required")
     private String otp;

@@ -1,6 +1,8 @@
 package com.enigma.D_Distance_Mobile.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,13 +13,17 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class UpdateUserDistributorRequest {
+    @NotBlank(message = "email is required")
+    @Pattern(regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$", message = "invalid email")
     private String email;
-    @NotBlank(message = "name is required")
+    @NotBlank(message = "company id is required")
     private String companyId;
+    @NotBlank(message = "name is required")
     private String name;
     @NotBlank(message = "address is required")
     private String address;
-    @NotBlank(message = "phoneNumber is required")
+    @NotBlank(message = "phone number is required")
+    @Size(min = 11,  message = "must be greater than 11 character")
     private String phoneNumber;
     private String pan;
 }

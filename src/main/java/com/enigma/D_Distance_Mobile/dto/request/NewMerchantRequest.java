@@ -1,9 +1,6 @@
 package com.enigma.D_Distance_Mobile.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,6 +28,7 @@ public class NewMerchantRequest {
     @NotBlank(message = "phone number is required")
     @Size(min = 11,  message = "must be greater than 11 character")
     private String phoneNumber;
-    @NotBlank(message = "balance is required")
+    @NotNull(message = "balance is required")
+    @Min(value = 1, message = "quantity must be greater than 0")
     private Long balance;
 }
