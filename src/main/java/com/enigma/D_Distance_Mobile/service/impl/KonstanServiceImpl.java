@@ -46,10 +46,8 @@ public class KonstanServiceImpl implements KonstanService {
     }
     @PostConstruct
     private void init(){
-        Optional<Konstan> byId = konstanRepository.findById("8a8ae47e8d12759f018d1275a8ee0000");
-        if (byId.isPresent()) return;
+        konstanRepository.deleteAll();
         Konstan konstan = Konstan.builder()
-                .id("8a8ae47e8d12759f018d1275a8ee0000")
                 .kons(0.5)
                 .build();
         konstanRepository.save(konstan);

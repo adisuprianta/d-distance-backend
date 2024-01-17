@@ -49,10 +49,8 @@ public class InterestServiceImpl implements InterestService {
 
     @PostConstruct
     private void init(){
-        Optional<Interest> byId = interestRepository.findById("8a8ae47e8d125758018d1257606d0000");
-        if (byId.isPresent()) return;
+        interestRepository.deleteAll();
         Interest interest = Interest.builder()
-                .id("8a8ae47e8d125758018d1257606d0000")
                 .value(5)
                 .build();
         interestRepository.save(interest);
