@@ -53,6 +53,10 @@ public class AuthServiceImpl implements AuthService {
     private String adminEmail;
     @Value("${app.d.distance.admin-password}")
     private String password;
+    @Value("${server.host}")
+    private String host;
+    @Value("${server.port}")
+    private String port;
 
 
     @Value("${spring.mail.username}")
@@ -108,11 +112,7 @@ public class AuthServiceImpl implements AuthService {
             Integer time = 24*60;
             String otp = otpService.createOtp(userCredential,time);
 
-            String url = ServletUriComponentsBuilder.fromCurrentContextPath()
-                    .path("api/auth/confirm-account")
-                    .toUriString();
-
-
+            String url = host+":"+port+"/api/auth/confirm-account";
 
             Merchant merchant = Merchant.builder()
                     .name(request.getName())
