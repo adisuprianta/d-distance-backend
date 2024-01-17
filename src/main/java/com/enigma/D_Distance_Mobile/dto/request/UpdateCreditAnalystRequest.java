@@ -2,6 +2,7 @@ package com.enigma.D_Distance_Mobile.dto.request;
 
 import com.enigma.D_Distance_Mobile.constant.ERole;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -27,5 +28,6 @@ public class UpdateCreditAnalystRequest {
     @Size(min = 11,  message = "must be greater than 11 character")
     private String phoneNumber;
     private ERole role;
+    @NotNull(message = "enabled is required")
     private Boolean enabled;
 }

@@ -32,6 +32,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.SecureRandom;
 import java.util.Optional;
+import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
@@ -260,8 +261,10 @@ public class AuthServiceImpl implements AuthService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
         }
 
-        String generatePin = generateRandom(6, "PIN");
-        userCredential.setPin(bCryptUtil.hashPassword(generatePin));
+        Random random = new Random();
+        int otpValue = 100000 + random.nextInt(900000);
+
+        userCredential.setPin(bCryptUtil.hashPassword( String.valueOf(otpValue)));
         userCredentialRepository.save(userCredential);
 
         SimpleMailMessage mailMessage = new SimpleMailMessage();
@@ -269,7 +272,7 @@ public class AuthServiceImpl implements AuthService {
         mailMessage.setTo(userCredential.getEmail());
         mailMessage.setSubject("Welcome to DDistance! Your Account Information");
         mailMessage.setText("Welcome to DDistance! You have requested a pin reset \n" +
-                "Here is your default pin: "+generatePin);
+                "Here is your default pin: "+ otpValue);
         emailService.sendEmail(mailMessage);
 
         ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()

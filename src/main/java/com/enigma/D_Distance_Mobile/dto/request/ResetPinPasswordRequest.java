@@ -2,11 +2,15 @@ package com.enigma.D_Distance_Mobile.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class ResetPinPasswordRequest {
     @NotBlank(message = "otp is required")
     private String otp;
