@@ -155,7 +155,11 @@ public class InvoiceServiceImpl implements InvoiceService {
             Page<Invoice> invoices = invoiceRepository.findAllByDistributor(distributor,pageable);
             return invoices.map(this::mapToResponse);
         }
-
+        if (userCredential.getRole().equals(ERole.ROLE_MERCHANT)){
+            Merchant merchant = merchantService.findByUser(userCredential);
+            Page<Invoice> invoices = invoiceRepository.findAllByMerchant(merchant,pageable);
+            return invoices.map(this::mapToResponse);
+        }
         Page<Invoice> invoices = invoiceRepository.findAll(pageable);
         return invoices.map(this::mapToResponse);
     }
