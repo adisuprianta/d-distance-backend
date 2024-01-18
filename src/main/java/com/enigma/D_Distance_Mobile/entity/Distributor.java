@@ -33,6 +33,7 @@ public class Distributor {
     @OneToOne
     @JoinColumn(name = "user_credential_id", unique = true)
     private UserCredential userCredential;
+    private Long balance;
 
     @OneToMany(mappedBy = "distributor")
     @JsonManagedReference

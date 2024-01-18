@@ -19,6 +19,7 @@ public class DistributorResponse {
     private Boolean enabled;
     private String pan;
     private String phoneNumber;
+    private Long belance;
     private EPayment status;
     private Long tagihan;
 }

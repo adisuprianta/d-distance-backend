@@ -75,6 +75,7 @@ public class DistributorServiceImpl implements DistributorService {
             Distributor distributor = Distributor.builder()
                     .userCredential(userCredential)
                     .name(request.getName())
+                    .balance(10002339L)
                     .companyId(request.getCompanyId())
                     .phoneNumber(request.getPhoneNumber())
                     .address(request.getAddress())
@@ -326,6 +327,7 @@ public class DistributorServiceImpl implements DistributorService {
 
         return DistributorResponse.builder()
                 .id(distributor.getId())
+                .belance(distributor.getBalance())
                 .enabled(distributor.getUserCredential().isEnabled())
                 .companyId(distributor.getCompanyId())
                 .email(distributor.getUserCredential().getEmail())
