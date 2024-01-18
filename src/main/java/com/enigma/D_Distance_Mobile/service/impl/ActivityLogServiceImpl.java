@@ -22,6 +22,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -101,6 +102,7 @@ public class ActivityLogServiceImpl implements ActivityLogService {
                 .userName(username)
                 .eRole(activityLog.getUserCredential().getRole())
                 .dateTime(activityLog.getDateTime().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")))
+                .time(String.valueOf(Duration.between( activityLog.getDateTime(),LocalDateTime.now()).toMinutes()))
                 .title(activityLog.getTitle())
                 .build();
     }

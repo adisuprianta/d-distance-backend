@@ -20,6 +20,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -417,7 +418,26 @@ public class InvoiceServiceImpl implements InvoiceService {
 //        List<Invoice> invoices = invoiceRepository.findAll();
 //        invoices.forEach(invoice -> {
 //            if(hitungPenolakan(invoice.getWaktuPengajuan()) == 0){
+//                int tenure = hitungAutomaticTenure(invoice);
 //            }
 //        });
 //    }
+    public Integer hitungAutomaticTenure(Invoice invoice){
+        double sisaSaldo = invoice.getMerchant().getBalance()- (double) invoice.getTotalAmount() /3;
+        double persentaseTagihan = invoice.getTotalAmount() / sisaSaldo;
+
+        if (persentaseTagihan <= 0.3) {
+            return 3;
+        } else {
+            double x = invoice.getTotalAmount() / (0.3 * sisaSaldo);
+
+            if (x <= 3) {
+                return 3;
+            } else if (x <= 6) {
+                return 6;
+            } else {
+                return 12;
+            }
+        }
+    }
 }

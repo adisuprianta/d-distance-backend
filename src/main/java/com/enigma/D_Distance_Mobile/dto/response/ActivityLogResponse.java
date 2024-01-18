@@ -17,5 +17,6 @@ public class ActivityLogResponse {
     private String userName;
     private ERole eRole;
     private String dateTime;
+    private String time;
     private String title;
 }
