@@ -146,9 +146,16 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public Page<InvoiceResponse> getAll(SearchRequest request) {
-
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
         Sort.Direction direction = Sort.Direction.fromString(request.getDirection());
         Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), direction, request.getSortBy());
+        if(userCredential.getRole().equals(ERole.ROLE_DISTRIBUTOR)){
+            Distributor distributor = distributorService.findByUser(userCredential);
+            Page<Invoice> invoices = invoiceRepository.findAllByDistributor(distributor,pageable);
+            return invoices.map(this::mapToResponse);
+        }
+
         Page<Invoice> invoices = invoiceRepository.findAll(pageable);
         return invoices.map(this::mapToResponse);
     }
