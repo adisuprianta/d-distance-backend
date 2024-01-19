@@ -17,6 +17,6 @@ public class LoginRequest {
     @Pattern(regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$", message = "invalid email")
     private String email;
     @NotBlank(message = "password is required")
-    @Size(min = 6, message = "must be greater than 6 character")
+    @Size(min = 8, message = "must be greater than 8 character")
     private String password;
 }

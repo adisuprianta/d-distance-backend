@@ -304,6 +304,11 @@ public class InvoiceServiceImpl implements InvoiceService {
         symbols.setDecimalSeparator('.');
         df.setDecimalFormatSymbols(symbols);
         Invoice invoice = getInvoiceById(request.getId());
+
+        if(invoice.getApproval() != EInstallemnt.DITERIMA){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invoice has not been received.");
+        }
+
         double pembayaran = (double) (invoice.getTotalAmount() / request.getTenor());
         double sisaHutang = Double.valueOf(invoice.getTotalAmount());
         List<Double> bunga = new ArrayList<>();
@@ -361,24 +366,16 @@ public class InvoiceServiceImpl implements InvoiceService {
         List<CreditHistoryResponse> creditHistoryResponseList = new ArrayList<>();
         if(!invoices.isEmpty()){
             for (Invoice invoice : invoices){
-                double totalPembayaran = 0;
-                LocalDate tanggalBayar = LocalDate.now();
-                if(!invoice.getPayment().isEmpty()){
-                    for(Payment payment:invoice.getPayment()){
-                        if(payment.getStatus() == true){
-                            tanggalBayar = payment.getTanggalBayar();
-                            totalPembayaran += payment.getAmount();
-                        }
-                    }
+                // Jika jatuh tempo invoice sudah terlewat, maka tampilkan di credit history
+                if(LocalDate.now().isAfter(invoice.getDueDate())){
+                    creditHistoryResponseList.add(
+                            CreditHistoryResponse.builder()
+                                    .idInvoice(invoice.getId())
+                                    .tanggalTerakhirBayar(invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                                    .totalPembayaran(invoice.getTotalAmount())
+                                    .build()
+                    );
                 }
-
-                creditHistoryResponseList.add(
-                        CreditHistoryResponse.builder()
-                                .idInvoice(invoice.getId())
-                                .tanggalTerakhirBayar(tanggalBayar.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
-                                .totalPembayaran(totalPembayaran)
-                                .build()
-                );
             }
         }
 
