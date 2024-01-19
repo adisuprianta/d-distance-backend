@@ -91,7 +91,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                     return bulanWaktuPengajuan == bulanSekarang;
                 })
                 .findFirst();
-        if (insuranceOptional.isPresent()) {
+        if (insuranceOptional.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "insurance is not available for the current month");
         }
 
@@ -187,15 +187,22 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public List<InvoiceResponse> getAllByMerchant(String id) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+
+        Distributor distributor = distributorService.findByUser(userCredential);
         Merchant merchant = merchantService.findById(id);
-        List<Invoice> invoices = invoiceRepository.findAllByMerchant(merchant);
+        List<Invoice> invoices = invoiceRepository.findAllByMerchantAndDistirbutor(merchant,distributor);
         return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
     @Override
     public List<InvoiceResponse> getAllByDistributor(String id) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+        Merchant merchant = merchantService.findByUser(userCredential);
         Distributor distributor = distributorService.getDistributorById(id);
-        List<Invoice> invoices = invoiceRepository.findAllByDistributor(distributor);
+        List<Invoice> invoices = invoiceRepository.findAllByMerchantAndDistirbutor(merchant,distributor);
         return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
@@ -419,7 +426,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .map(payments ->
                         payments.stream().allMatch(Payment::getStatus)
                 )
-                .orElse(true);
+                .orElse(false);
 
         Integer jumlahDiBayar = Optional.ofNullable(invoice.getPayment())
                 .map(payments ->

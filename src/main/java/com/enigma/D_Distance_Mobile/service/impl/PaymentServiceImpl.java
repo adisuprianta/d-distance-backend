@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -61,23 +62,31 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public PaymentResponse monthlyPayment(UpdatePaymentRequest request) {
-        validationUtil.validate(request);
-        Payment payment = getById(request.getId());
-        payment.setStatus(true);
-        payment.setTanggalBayar(LocalDate.now());
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        paymentRepository.save(payment);
-        merchantService.updateBalance(userCredential, payment.getAmount());
+        try {
+            validationUtil.validate(request);
+            Payment payment = getById(request.getId());
+            payment.setStatus(true);
+            payment.setTanggalBayar(LocalDate.now());
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+            Merchant merchant = merchantService.findByUser(userCredential);
+            if (merchant.getBalance()-payment.getAmount()<0){
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"balance is not enough");
+            }
+            paymentRepository.save(payment);
+            merchantService.updateBalance(userCredential, payment.getAmount());
 
-        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
-                .userCredential(userCredential)
-                .title("Payment")
-                .eTopicActivity(ETopicActivity.PAYMENT)
-                .build();
-        activityLogService.create(activityLogRequest);
+            ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                    .userCredential(userCredential)
+                    .title("Payment")
+                    .eTopicActivity(ETopicActivity.PAYMENT)
+                    .build();
+            activityLogService.create(activityLogRequest);
 
-        return mapToResponse(payment);
+            return mapToResponse(payment);
+        }catch (Exception e){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,e.getMessage());
+        }
     }
 
     @Override
