@@ -16,7 +16,7 @@ import java.util.List;
 public interface InvoiceRepository extends JpaRepository<Invoice, String>, JpaSpecificationExecutor<Invoice> {
     List<Invoice> findAllByMerchant(Merchant merchant);
     List<Invoice> findAllByApproval(EInstallemnt installemnt);
-    List<Invoice> findAllByMerchantAndDistirbutor(Merchant merchant,Distributor distributor);
+    List<Invoice> findAllByMerchantAndDistributorAndApproval(Merchant merchant,Distributor distributor,EInstallemnt installemnt);
     Page<Invoice> findAllByMerchant(Merchant merchant, Pageable pageable);
     List<Invoice> findAllByDistributor(Distributor distributor);
     Page<Invoice> findAllByDistributor(Distributor distributor,Pageable pageable);
