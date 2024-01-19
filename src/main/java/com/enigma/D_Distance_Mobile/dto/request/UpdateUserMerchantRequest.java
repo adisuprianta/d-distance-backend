@@ -18,7 +18,7 @@ public class UpdateUserMerchantRequest {
     @NotBlank(message = "address is required")
     private String address;
     @NotBlank(message = "phone number is required")
-    @Size(min = 11,  message = "must be greater than 11 character")
+    @Size(min = 10, max = 13, message = "Must be between 10 and 13 character")
     private String phoneNumber;
     @NotBlank(message = "email is required")
     @Pattern(regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$", message = "invalid email")

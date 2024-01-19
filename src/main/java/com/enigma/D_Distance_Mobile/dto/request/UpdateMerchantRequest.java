@@ -19,7 +19,7 @@ public class UpdateMerchantRequest {
     @NotBlank(message = "address is required")
     private String address;
     @NotBlank(message = "phone number is required")
-    @Size(min = 11,  message = "must be greater than 11 character")
+    @Size(min = 10, max = 13, message = "Must be between 10 and 13 character")
     private String phoneNumber;
     @NotNull(message = "enabled is required")
     private Boolean enabled;
