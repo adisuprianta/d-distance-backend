@@ -338,6 +338,8 @@ public class MerchanServiceImpl implements MerchantService {
                 .email(merchant.getUserCredential().getEmail())
                 .pan(merchant.getPan())
                 .address(merchant.getAddress())
+                .status(ePayment)
+                .limit(tagihan)
                 .phoneNumber(merchant.getPhoneNumber())
                 .name(merchant.getName())
                 .balance(merchant.getBalance())

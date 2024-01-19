@@ -192,7 +192,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         Distributor distributor = distributorService.findByUser(userCredential);
         Merchant merchant = merchantService.findById(id);
-        List<Invoice> invoices = invoiceRepository.findAllByMerchantAndDistirbutor(merchant,distributor);
+        List<Invoice> invoices = invoiceRepository.findAllByMerchantAndDistributorAndApproval(merchant,distributor,EInstallemnt.DITERIMA);
         return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
@@ -202,7 +202,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         UserCredential userCredential = (UserCredential) authentication.getPrincipal();
         Merchant merchant = merchantService.findByUser(userCredential);
         Distributor distributor = distributorService.getDistributorById(id);
-        List<Invoice> invoices = invoiceRepository.findAllByMerchantAndDistirbutor(merchant,distributor);
+        List<Invoice> invoices = invoiceRepository.findAllByMerchantAndDistributorAndApproval(merchant,distributor,EInstallemnt.DITERIMA);
         return invoices.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 
