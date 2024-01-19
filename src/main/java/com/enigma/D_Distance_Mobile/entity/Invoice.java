@@ -46,6 +46,7 @@ public class Invoice {
     private LocalDate waktuPengajuan;
     @Column(name = "due_date")
     private LocalDate dueDate;
+    private LocalDate dueDateAfterApproval;
 
     @Column(name = "physical_invoice")
     private String physicalInvoice;

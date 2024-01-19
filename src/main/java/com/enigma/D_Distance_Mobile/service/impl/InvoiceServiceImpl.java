@@ -32,9 +32,11 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -54,6 +56,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final NotificationService notificationService;
     private final ActivityLogService activityLogService;
     private final ValidationUtil validationUtil;
+    private final InsuranceService insuranceService;
 
     @Value("${spring.mail.username}")
     private String formMail;
@@ -74,6 +77,24 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         String fileInvoice = fileService.createFile(request.getInvoice());
         Merchant merchant = merchantService.findByUser(userCredential);
+        List<Insurance> insurances = insuranceService.getByUser(merchant);
+        LocalDateTime waktuPengajuanSekarang = LocalDateTime.now();
+        Month bulanSekarang = waktuPengajuanSekarang.getMonth();
+
+        Optional<Insurance> insuranceOptional = insurances
+                .stream()
+                .filter(insurance -> {
+                    // Mendapatkan bulan dari waktu pengajuan
+                    Month bulanWaktuPengajuan = insurance.getWaktuPengajuan().getMonth();
+
+                    // Membandingkan bulan
+                    return bulanWaktuPengajuan == bulanSekarang;
+                })
+                .findFirst();
+        if (insuranceOptional.isPresent()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "insurance is not available for the current month");
+        }
+
         Distributor distributor = distributorService.getDistributorById(request.getIdDistributor());
         Interest interestResponse = interestService.findById();
 
@@ -193,6 +214,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setApproval(request.getInstallemnt());
         invoice.setApprovalDate(LocalDate.now());
         invoice.setRejection(request.getAlasanPenolakan());
+        invoice.setApprovalDate(LocalDate.now().plusDays(7));
         invoiceRepository.save(invoice);
 
         //create notif aplication
@@ -315,7 +337,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setInstallment(request.getTenor() > 1);
 
         InvoiceResponse invoiceResponse = mapToResponse(invoice);
-        invoiceResponse.setTanggalJatuhTempoPayment(invoice.getDueDate().plusDays(7).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+//        invoiceResponse.setTanggalJatuhTempoPayment(invoice.getApprovalDate().plusDays(7).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         invoiceResponse.setBayarPerBulan(pemabyaranPerBulan);
 
         ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
@@ -392,6 +414,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         } else {
             approval = invoice.getApprovalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         }
+        String dueDateAfterApproval=invoice.getDueDateAfterApproval()==null?null:invoice.getDueDateAfterApproval().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         Boolean statusPembayaran = Optional.ofNullable(invoice.getPayment())
                 .map(payments ->
                         payments.stream().allMatch(Payment::getStatus)
@@ -404,6 +427,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 ).orElse(0);
         return InvoiceResponse.builder()
                 .id(invoice.getId())
+                .dueDateAfterApproval(dueDateAfterApproval)
                 .judul(invoice.getTitle())
                 .fileInvoice(fileInvoice)
                 .fileInvoiceMobile(fileInvoiceMobile)

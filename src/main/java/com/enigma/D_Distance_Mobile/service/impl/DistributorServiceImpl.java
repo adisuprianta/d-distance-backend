@@ -284,7 +284,7 @@ public class DistributorServiceImpl implements DistributorService {
     private DistributorResponse mapToResponse(Distributor distributor) {
         Long tagihan = Optional.ofNullable(distributor.getInvoice())
                 .map(invoices -> invoices.stream()
-                        .mapToLong(Invoice::getInterest)
+                        .mapToLong(Invoice::getTotalAmount)
                         .sum())
                 .orElse(0L);
 //        EPayment status = distributor.getInvoice().stream().;

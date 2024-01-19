@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class MerchantResponse {
     private String id;
+    private String sisaLimit;
     private String email;
     private String name;
     private String address;

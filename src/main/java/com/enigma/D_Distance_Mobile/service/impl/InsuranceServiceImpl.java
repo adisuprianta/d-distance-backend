@@ -11,9 +11,11 @@ import com.enigma.D_Distance_Mobile.repository.InsuranceRepository;
 import com.enigma.D_Distance_Mobile.service.*;
 import com.enigma.D_Distance_Mobile.util.ValidationUtil;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -70,37 +72,48 @@ public class InsuranceServiceImpl implements InsuranceService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public InsuranceResponse create(NewInsuranceRequest request) {
-        validationUtil.validate(request);
-        OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserCredential userCredential = (UserCredential) authentication.getPrincipal();
-        if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+        try{
+            validationUtil.validate(request);
+
+            OneTimePassword confirmationToken = otpService.findConfirmationToken(request.getOtp());
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            UserCredential userCredential = (UserCredential) authentication.getPrincipal();
+            if (!confirmationToken.getUser().getId().equals(userCredential.getId())){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Otp is invalid");
+            }
+            Merchant merchant = merchantService.findByUser(confirmationToken.getUser());
+            String ktp = fileService.createFile(request.getKtp());
+            String siu = fileService.createFile(request.getSiu());
+            String agunan = fileService.createFile(request.getAgunan());
+
+            Insurance insurance = Insurance.builder()
+                    .merchant(merchant)
+                    .siu(siu)
+                    .ktp(ktp)
+                    .agunan(agunan)
+                    .statusSurvey(EInstallemnt.DALAM_PROSES)
+                    .waktuPengajuan(LocalDateTime.now())
+                    .limitKredit(0L)
+                    .build();
+            insuranceRepository.saveAndFlush(insurance);
+
+            ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
+                    .userCredential(userCredential)
+                    .title("Permintaan pengajuan jaminan")
+                    .eTopicActivity(ETopicActivity.INSURANCE)
+                    .build();
+            activityLogService.create(activityLogRequest);
+
+            return mapToResponse(insurance);
+        }catch (DataIntegrityViolationException e){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "admin already exist");
         }
-        Merchant merchant = merchantService.findByUser(confirmationToken.getUser());
-        String ktp = fileService.createFile(request.getKtp());
-        String siu = fileService.createFile(request.getSiu());
-        String agunan = fileService.createFile(request.getAgunan());
 
-        Insurance insurance = Insurance.builder()
-                .merchant(merchant)
-                .siu(siu)
-                .ktp(ktp)
-                .agunan(agunan)
-                .statusSurvey(EInstallemnt.DALAM_PROSES)
-                .waktuPengajuan(LocalDateTime.now())
-                .limitKredit(0L)
-                .build();
-        insuranceRepository.saveAndFlush(insurance);
+    }
 
-        ActivityLogRequest activityLogRequest = ActivityLogRequest.builder()
-                .userCredential(userCredential)
-                .title("Permintaan pengajuan jaminan")
-                .eTopicActivity(ETopicActivity.INSURANCE)
-                .build();
-        activityLogService.create(activityLogRequest);
-
-        return mapToResponse(insurance);
+    @Override
+    public List<Insurance> getByUser(Merchant merchant) {
+        return insuranceRepository.findAllByMerchantAndStatusSurvey(merchant,EInstallemnt.DITERIMA);
     }
 
     @Override

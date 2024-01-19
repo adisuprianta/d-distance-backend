@@ -22,7 +22,7 @@ public class InvoiceResponse {
     private String namaDistributor;
     private String tanggalTagihan;
     private String tanggalJatuhTempo;
-    private String tanggalJatuhTempoPayment;
+    private String dueDateAfterApproval;
     private Long jumlahTagihan;
     private String rejection;
     private Long otomatisReject;
